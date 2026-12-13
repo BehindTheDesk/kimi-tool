@@ -616,7 +616,7 @@ function verifyScreen(u){loginScreen();const f=$('#lock form');
   $('#vfRe').onclick=async()=>{try{await u.sendEmailVerification();$('#vfE').textContent='E-Mail ist unterwegs.'}catch(e){$('#vfE').textContent='Bitte in ein paar Minuten nochmals versuchen.'}};
   $('#vfOut').onclick=()=>auth.signOut()}
 function startData(){
-  const fs=firebase.firestore(),base=fs.collection('kimi').doc('data');
+  const fs=firebase.app('kimi').firestore(),base=fs.collection('kimi').doc('data');
   db={collection:k=>base.collection(k)};canW=true;uid=user.email;failed=false;loaded.clear();
   const L=$('#lock');if(L)L.remove();document.querySelector('.app').hidden=false;
   const t0=setTimeout(()=>{if(!loaded.size){failed=true;render()}},10000);
@@ -630,7 +630,7 @@ function startData(){
 }
 if(!CFG||!window.firebase){$('#main').innerHTML='<p class="status">Die Seite ist noch nicht mit der Datenbank verbunden.</p>'}
 else{
-  firebase.initializeApp(CFG);auth=firebase.auth();
+  const APP=firebase.initializeApp(CFG,'kimi');auth=APP.auth();
   auth.onAuthStateChanged(async u=>{unsubs.forEach(f=>f());unsubs=[];user=u;db=null;for(const k of COLS)D[k]=[];
     if(!u){loginScreen();return}
     try{await u.reload();u=auth.currentUser||u}catch(e){}
