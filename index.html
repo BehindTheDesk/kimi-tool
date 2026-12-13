@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kimi Tool</title>
+<meta name="claude:search" content="Kimi Tool, ein persönliches Arbeitswerkzeug für Guest Relations in einem Hotel: Limousinen bei Anreise und Abreise, VIP-Roster, WeCares und Follow-ups, Booking.com-Gäste, Special Occasions wie Weihnachten oder Ostern, Special Cases, Special Setups, Events in der Stadt sowie Strassensperren und Umleitungen. Das Team trägt Einträge gemeinsam ein oder fügt Listen aus dem PMS ein, sortiert und filtert sie. Ruhige Oberfläche in Elfenbein, Anthrazit und Bronze mit Seitenleiste, Tabellen und Karten, ähnlich einem Front-Desk-Logbuch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#141311);--panel:light-dark(#f1ece4,#1d1b18);--ink:light-dark(#22201c,#ece6dc);--mute:light-dark(#7a7268,#a39a8d);--line:light-dark(#e4ddd2,#2e2b26);--blue:light-dark(#8a6a3e,#c9a66b);--blueBg:light-dark(#1f1d1a,#0d0c0b);--soft:light-dark(#f1ebe1,#231f19);--red:light-dark(#9c3b2e,#e0806f);--ok:light-dark(#4f6b4a,#9cc39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Jost",system-ui,sans-serif;font-weight:400;overflow-x:clip}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.01em}
+h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:500;line-height:1.2}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--blueBg);color:#e9e2d6;padding:28px 16px;border-right:1px solid #3a352e;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 22px}
+.brand svg{flex:none}
+.brand b{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:24px;line-height:1;color:#f3ede3}
+.brand small{display:block;color:#c9a66b;font-size:13px;letter-spacing:.04em;margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{color:#d8d0c3;font-weight:300;text-decoration:none;padding:9px 12px;border-radius:8px;font-size:15px;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center}
+.nav a:hover{background:rgba(201,166,107,.12)}
+.nav a.on{color:#f3ede3;font-weight:500;box-shadow:inset 2px 0 0 #c9a66b;border-radius:0 8px 8px 0;background:rgba(201,166,107,.1)}
+.nav .n{font-size:13px;opacity:.7}
+.nav .grp{color:#a8916a;margin:18px 12px 4px;font-family:"Cormorant Garamond",serif;font-size:16px;font-style:italic}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px) 60px;max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.lead{color:var(--mute);margin:6px 0 0;max-width:68ch}
+.auto{background:var(--soft);border-left:2px solid var(--blue);border-radius:0 8px 8px 0;padding:12px 14px;margin:0 0 18px;font-size:15px;display:flex;gap:10px}
+.auto.lock{background:light-dark(#fdeeed,#3a1815)}
+.auto i{font-style:normal;font-weight:700;color:var(--blue)}
+.auto.lock i{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.bar select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;max-width:220px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:2px;padding:9px 14px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg);letter-spacing:.02em}
+.btn.del{color:var(--red);border-color:currentColor}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--mute);border-bottom:1px solid var(--blue);padding:8px 10px;white-space:nowrap;cursor:pointer;user-select:none}
+th.s::after{content:" ↑"}th.s.d::after{content:" ↓"}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}
+.nw{white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.pill.y{color:light-dark(#8a6a00,#e5c24a);border-color:currentColor}.pill.r{color:var(--red);border-color:currentColor}.pill.g{color:var(--ok);border-color:currentColor}.pill.b{color:var(--blue);border-color:currentColor}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:4px;padding:20px;background:light-dark(#fff,#1a1816);display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.card:hover{border-color:var(--blue)}
+.card .meta{color:var(--mute);font-size:14px}
+.card .body{white-space:pre-wrap;font-size:15px}.card .body b{font-weight:600;color:var(--blue)}
+.card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:4px;padding:20px 22px;background:light-dark(#fff,#1a1816)}
+.box h3{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:10px}
+.box h3 a{font-size:14px;font-weight:500;font-family:"Jost",sans-serif}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px}
+.box li:first-child{border-top:0}
+.box li .t{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .dh{margin:12px 0 2px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}.box h3+.dh{margin-top:0}
+.box .none{color:var(--mute);font-size:15px;margin:0}
+.today{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--blue);margin-top:6px}
+dialog{border:0;border-radius:6px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,18,15,.5)}
+.dlg{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.dlg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.dlg label.chk{flex-direction:row;align-items:center;gap:8px}
+.dlg input,.dlg select,.dlg textarea{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:400;min-height:44px}
+.dlg textarea{min-height:110px;resize:vertical}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding-top:10px;border-top:1px solid var(--line)}
+.dlg .foot .sp{flex:1}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.status{font-size:13px;color:var(--mute);margin-top:18px}
+.scroll{overflow-x:auto}
+.zh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--blue);border-radius:4px;padding:16px 20px;margin-bottom:16px;text-decoration:none;color:var(--ink);background:var(--soft)}.zh>span:first-child{display:flex;flex-direction:column}.zh b{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--blue)}.zh .btn{display:inline-flex;align-items:center}
+.panels{display:grid;gap:16px;align-items:start}
+.box.gp{padding:16px}
+.gridt{width:100%;border-collapse:collapse;font-size:15px}
+.gridt th{cursor:default;padding:7px 8px;border:1px solid var(--line);border-bottom:1px solid var(--blue);background:var(--panel);color:var(--ink)}
+.gridt th.w{min-width:14em;width:40%}.gridt th.d{width:9.5em}.gridt th.ck{width:3.2em}
+.gridt td{padding:0;border:1px solid var(--line);vertical-align:top}
+.gridt tbody tr{cursor:default}.gridt tbody tr:hover{background:transparent}
+.gridt td:first-child{background:var(--soft)}
+.gridt input,.gridt select,.gridt textarea{width:100%;border:0;background:transparent;padding:8px;min-height:40px;font-size:16px;border-radius:0;color:inherit}
+.gridt input[type=date]{min-width:8.6em}
+.gridt textarea{display:block;resize:vertical;field-sizing:content;min-height:40px;line-height:1.4}
+.gridt td.ck{text-align:center}
+.gridt input[type=checkbox]{width:20px;height:20px;min-height:0;margin:10px auto;display:block;accent-color:var(--blue)}
+.gridt td:focus-within{outline:2px solid var(--blue);outline-offset:-2px}
+.gridt .x{border:0;background:none;color:var(--mute);min-width:36px;min-height:40px;font-size:18px;white-space:nowrap}
+.gridt .x.sure{color:var(--red);font-size:13px}
+.gridt tr.done td{opacity:.55}
+.dep{border:1px solid var(--line);border-radius:8px;padding:10px 14px 14px;margin:0;display:flex;flex-direction:column;gap:8px;background:light-dark(#fff,#1a1816)}.dep legend{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--blue);padding:0 6px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip{white-space:normal;line-height:1.3}
+.pts{margin:0;padding:0 0 0 1.6em;display:flex;flex-direction:column;gap:6px}.pts li{padding-left:2px}.pts li>*{vertical-align:middle}.pts li{display:list-item}.pts li input{width:calc(100% - 50px)}.rm{margin-left:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;width:44px;min-height:44px;font-size:20px;color:var(--red)}
+.addpt{display:flex;gap:6px}.addpt input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 12px;min-height:34px;font-size:14px;text-align:left}.chip:hover{border-color:var(--blue);color:var(--blue)}
+.shot{border:1px dashed var(--blue);border-radius:4px;padding:22px 12px;margin:14px 0;text-align:center;color:var(--blue);font-size:14px}
+.mbg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px}
+.mbpv{border:1px solid var(--line);border-radius:4px;padding:16px 18px;background:var(--bg);min-height:220px}
+.mbpv b{display:block;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:600}
+.mbpv div{white-space:pre-wrap;font-size:15px}
+@media(max-width:800px){.mbg{grid-template-columns:1fr}}
+@media(max-width:1000px){.panels{grid-template-columns:1fr!important}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:5;padding:10px 12px}.brand{margin:0 4px 8px}.nav{flex-direction:row;overflow-x:auto;gap:4px}.nav a{flex:none;white-space:nowrap}.nav .grp,.nav .n{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.dlg .row2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.zhwrap iframe{width:100%;height:calc(100vh - 90px);border:1px solid var(--line,#ddd);background:#fff}
+.zhwrap .hint{margin-top:6px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" fill="none" stroke="#c9a66b" stroke-width="1"/><rect x="4" y="4" width="30" height="30" fill="none" stroke="#c9a66b" stroke-width=".5"/><text x="19" y="26" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="21" font-style="italic" fill="#f3ede3">K</text></svg>
+    <div><b>Kimi Tool</b><small>Guest Relations · Zürich</small></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+<main id="main"><p class="lead">Lädt …</p></main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const OPERA='Aus Opera: Liste in Opera markieren und kopieren (oder als Excel exportieren und dort kopieren), dann „Aus Opera einfügen“ drücken. Die erste Zeile mit den Spaltennamen wird automatisch zugeordnet.';
+const S={
+ limo:{t:'Limo Anreise & Abreise',g:'Tagesgeschäft',d:'Alle Limousinen für ankommende und abreisende Gäste: Zeit, Gast, Flug und Status.',auto:'Limos kommen nicht aus Opera: hier eintragen oder aus dem Concierge Desk übernehmen. Flugnummern sind mit dem Live-Flugstatus verlinkt (✈).',sort:'datum',
+  f:[['service','Art','select',['Anreise','Abreise','Transfer']],['datum','Datum','date'],['zeit','Zeit','time'],['gast','Gast'],['zimmer','Zimmer'],['flug','Flugnummer / Zug'],['abholung','Abholort'],['ziel','Ziel'],['fahrzeug','Fahrzeug','select',['S-Klasse','V-Klasse','Maybach','GLS','Sprinter']],['buchung','Buchungsnr.'],['status','Status','select',['Angefragt','Bestätigt','Unterwegs','Erledigt','Storniert']],['notiz','Bemerkung (Gepäck, Kindersitz, Namensschild)','textarea']],
+  cols:['datum','zeit','service','gast','zimmer','flug','ziel','fahrzeug','status'],filt:['service','status','fahrzeug']},
+ vip:{t:'VIP Roster',g:'Tagesgeschäft',d:'Ankommende und anwesende VIP-Gäste mit Stufe, Amenity und Vorlieben.',lock:1,auto:'Vertraulich: nur für das Team. '+OPERA,sort:'anreise',
+  f:[['anreise','Anreise','date'],['abreise','Abreise','date'],['name','Name'],['zimmer','Zimmer'],['conf','Reservierungsnr.'],['stufe','VIP-Stufe','select',['VIP 1','VIP 2','VIP 3','Stammgast','Presse','Andere']],['amenity','Amenity'],['vorlieben','Vorlieben','textarea'],['notiz','Notiz','textarea']],
+  cols:['anreise','abreise','name','zimmer','stufe','amenity','vorlieben'],filt:['stufe']},
+ wecares:{t:'WeCares & Follow-ups',g:'Gäste',d:'Links die WeCares, rechts die Follow-ups. Direkt in die Tabelle schreiben, gespeichert wird automatisch.',auto:OPERA,panels:[['wecares','WeCares',1],['followups','Follow-ups',1.6]],sort:'datum',desc:1,
+  f:[['datum','Datum','date'],['gast','Gast'],['zimmer','Zi.'],['thema','WeCare','textarea'],['status','Status','select',['Offen','In Bearbeitung','Erledigt']]]},
+ followups:{t:'Follow-ups',sub:1,sort:'datum',desc:1,f:[['datum','Datum','date'],['gast','Gast'],['zimmer','Zi.'],['followup','Follow-up','textarea'],['wer','Wer'],['erledigt','Erledigt','check']]},
+ booking:{t:'Booking.com',g:'Gäste',d:'Gifts und Courtesy Calls für Booking.com-Gäste nebeneinander. Direkt in die Tabelle schreiben, gespeichert wird automatisch.',auto:OPERA,panels:[['bkgifts','Gifts',1],['bkcalls','Courtesy Calls',1.5]]},
+ bkgifts:{t:'Gifts',sub:1,sort:'datum',f:[['datum','Datum','date'],['gast','Gast'],['zimmer','Zi.'],['gift','Gift','textarea'],['erledigt','Gegeben','check']]},
+ bkcalls:{t:'Courtesy Calls',sub:1,sort:'datum',f:[['datum','Datum','date'],['gast','Gast'],['zimmer','Zi.'],['feedback','Feedback','textarea'],['wer','Wer'],['erledigt','Erledigt','check']]},
+ cases:{t:'Special Cases',g:'Gäste',d:'Heikle oder aussergewöhnliche Fälle, die das ganze Team kennen muss. Direkt in die Tabelle schreiben.',auto:OPERA,panels:[['cases','',1]],sort:'datum',desc:1,
+  f:[['datum','Datum','date'],['gast','Gast'],['zimmer','Zi.'],['kategorie','Kategorie','select',['Gesundheit','Sicherheit','Diskretion / Medien','Zahlung','Familie','Fundsache','Andere']],['beschreibung','Beschreibung','textarea'],['massnahme','Was zu tun ist','textarea'],['verantwortlich','Wer'],['status','Status','select',['Offen','In Bearbeitung','Erledigt']]]},
+ setups:{t:'Special Setups',g:'Gäste',d:'Setups für Geburtstage, Jahrestage, Honeymoons und andere Anlässe. Direkt in die Tabelle schreiben. Vergangene werden ausgeblendet.',auto:OPERA,panels:[['setups','',1]],sort:'datum',hidePast:1,
+  f:[['datum','Datum','date'],['occasion','Occasion'],['todo','What to do','textarea'],['amenity','Amenity','textarea'],['erledigt','Erledigt','check']]},
+ occasions:{t:'Special Occasions',g:'Vorbereitung',d:'Alles, was wir für Feiertage und Saisons vorbereiten: Weihnachten, Silvester, Ostern, Halloween und mehr. Vergangene werden ausgeblendet.',view:'cards',sort:'datum',hidePast:1,
+  f:[['titel','Titel'],['anlass','Anlass','select',['Weihnachten','Silvester','Neujahr','Ostern','Halloween','Valentinstag','Muttertag','Chinesisches Neujahr','Ramadan / Eid','Andere']],['datum','Ab','date'],['bis','Bis','date'],['vorbereitung','Was vorbereiten','textarea'],['verantwortlich','Verantwortlich'],['status','Status','select',['Geplant','In Vorbereitung','Bereit','Erledigt']]],
+  filt:['anlass','status']},
+ events:{t:'Events in the City',g:'Stadt',d:'Veranstaltungen in Zürich, die Gäste interessieren oder den Verkehr betreffen. Vergangene werden ausgeblendet.',auto:'Kommt nicht aus Opera: hier eintragen.',sort:'datum',hidePast:1,
+  f:[['datum','Datum','date'],['zeit','Zeit','time'],['titel','Event'],['ort','Ort'],['kategorie','Kategorie','select',['Konzert','Messe / Kongress','Sport','Kultur','Markt','Demo / Umzug','Andere']],['verkehr','Auswirkung Verkehr','select',['Keine','Leicht','Stark']],['link','Link','url'],['notiz','Notiz','textarea']],
+  cols:['datum','zeit','titel','ort','kategorie','verkehr'],filt:['kategorie','verkehr']},
+ strassen:{t:'Road Closures & Umleitungen',g:'Stadt',d:'Gesperrte Strassen und Umleitungen, damit Limos und Gäste richtig planen. Abgelaufene werden ausgeblendet.',auto:'Kommt nicht aus Opera: hier eintragen. Aktuelle Sperrungen erscheinen auf der Übersicht.',view:'cards',sort:'datum',hidePast:1,
+  f:[['strasse','Strasse / Gebiet'],['datum','Von','date'],['bis','Bis','date'],['zeiten','Uhrzeit'],['grund','Grund'],['umleitung','Umleitung','textarea'],['auswirkung','Was heisst das für Gäste und Limos','textarea'],['link','Quelle','url']],filt:['grund']},
+ mails:{t:'E-Mail-Baukasten',g:'Vorlagen',d:'Die VIP Internal E-Mail in Kims Aufbau: Gast aus dem VIP Roster wählen, Punkte pro Abteilung anklicken oder schreiben, kopieren und in Outlook einfügen. Neue Vorschläge legst du unten mit „+ Neu“ an (Teil @FO, @HOU, @ENG oder @RS).',view:'cards',sort:'teil',
+  f:[['titel','Titel'],['sprache','Sprache','select',['Englisch','Deutsch','Französisch','Italienisch','Spanisch','Arabisch','Chinesisch','Russisch']],['teil','Teil der E-Mail','select',['Anrede','Einleitung','Inhalt','@FO','@HOU','@ENG','@RS','Abschluss','Grussformel']],['betreff','Betreff (optional)'],['text','Text (Platzhalter in eckigen Klammern, z. B. [Name], [Zimmer], [Datum])','textarea']],filt:['sprache','teil']}
+};
+const TEILE=['Anrede','Einleitung','Inhalt','Abschluss','Grussformel'];
+const DEPS=['@FO','@HOU','@ENG','@RS'];
+let MB={lang:'Englisch',pick:{},inh:[],ph:{},dep:[],ext:{}};try{Object.assign(MB,JSON.parse(localStorage.getItem('grMB')||'{}'))}catch{}
+const saveMB=()=>{try{localStorage.setItem('grMB',JSON.stringify(MB))}catch{}};
+function mbParts(){const L=D.mails,by=id=>L.find(x=>x._id===id);
+  return TEILE.flatMap(t=>t==='Inhalt'?MB.inh.map(by):[by(MB.pick[t])]).filter(x=>x&&x.sprache===MB.lang)}
+function mbText(){const p=mbParts(),L=D.mails.filter(x=>x.sprache===MB.lang),dep=MB.dep||[],ext=MB.ext||{};
+  const blocks=DEPS.map(d=>{const it=L.filter(x=>x.teil===d&&dep.includes(x._id)).map(x=>'- '+String(x.text||'').trim());String(ext[d]||'').split('\n').map(v=>v.trim()).filter(Boolean).forEach(v=>it.push('- '+v.replace(/^-\s*/,'')));return it.length?d+'\n'+it.join('\n'):''}).filter(Boolean);
+  const pre=p.filter(x=>!['Abschluss','Grussformel'].includes(x.teil)),post=p.filter(x=>['Abschluss','Grussformel'].includes(x.teil));
+  return{betreff:(p.find(x=>x.betreff)||{}).betreff||'',text:[...pre.map(x=>x.text||''),...blocks,...post.map(x=>x.text||'')].filter(Boolean).join('\n\n')}}
+const mbFill=s=>String(s).replace(/\[([^\]\n]{1,40})\]/g,(m,k)=>MB.ph[k]?MB.ph[k]:m);
+function mbPhs(){const {betreff,text}=mbText();return[...new Set([...(betreff+'\n'+text).matchAll(/\[([^\]\n]{1,40})\]/g)].map(m=>m[1]))]}
+let MBmode='vip';try{MBmode=localStorage.getItem('grMBmode')||'vip'}catch{}
+let VI={gid:'',name:'',typ:'VIP Full payer',arr:'',n:'',dep:{},sig:'Kim'};try{Object.assign(VI,JSON.parse(localStorage.getItem('grVI')||'{}'))}catch{}
+const saveVI=()=>{try{localStorage.setItem('grVI',JSON.stringify(VI))}catch{}};
+const MONEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const enDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?(+m[3])+'. '+MONEN[+m[2]-1]:''};
+const nights=(a,b)=>{const x=Date.parse(a),y=Date.parse(b);return x&&y&&y>x?String(Math.round((y-x)/864e5)):''};
+const lines=d=>String((VI.dep||{})[d]||'').split('\n').map(v=>v.trim().replace(/^[-*•]\s*/,'')).filter(Boolean);
+function viParts(){
+  const n=VI.n||'[Nächte]';
+  const p1=`Dear Team,\n\nIt is my pleasure to inform you about our ${VI.typ||'[VIP-Art]'} guest ${VI.name||'[Name]'} staying with us from the ${enDate(VI.arr)||'[Anreise]'} for ${n} Night${n==='1'?'':'s'}.`;
+  const blocks=DEPS.map(d=>{const l=lines(d);return l.length?{d,l}:null}).filter(Boolean);
+  const end=`Thank you for your support in making the guest stay an exceptional one!\nKind regards,\n${VI.sig||'Kim'}`;
+  return{p1,blocks,end,p2:[...blocks.map(b=>b.d+'\n'+b.l.map(x=>'- '+x).join('\n')),end].join('\n\n')};
+}
+function viHtml(part){const P=viParts(),e=t=>esc(t).replace(/\n/g,'<br>');
+  const h2=P.blocks.map(b=>`<p style="margin:12px 0 4px"><b>${esc(b.d)}</b></p><ul style="margin:0">${b.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')+`<p style="margin-top:16px">${e(P.end)}</p>`;
+  const h1=`<p>${e(P.p1)}</p>`;
+  return part===1?h1:part===2?h2:h1+'<p><i>[Zimmer-Screenshot]</i></p>'+h2}
+function viHtmlBox(){
+  const P=viParts(),vips=[...D.vip].sort((a,b)=>String(a.anreise||'').localeCompare(String(b.anreise||'')));
+  const preset=d=>{const it=D.mails.filter(x=>x.teil===d).map(x=>String(x.text||'').trim()).filter(Boolean);
+    if(d==='@RS'){const g=D.vip.find(x=>x._id===VI.gid);if(g&&g.amenity)it.unshift('In suite : '+g.amenity)}
+    return [...new Set(it)]};
+  return `<section class="box mb" style="margin-bottom:22px"><h3>VIP Internal E-Mail</h3>
+  <div class="mbg"><div class="dlg" style="padding:0">
+   <label for="vi_g">VIP-Gast aus dem VIP Roster<select id="vi_g"><option value="">– auswählen –</option>${vips.map(x=>`<option value="${esc(x._id)}" ${VI.gid===x._id?'selected':''}>${esc([x.name,x.zimmer&&'Zi. '+x.zimmer,x.anreise&&short(x.anreise)].filter(Boolean).join(' · '))}</option>`).join('')}</select><span class="hint">Füllt Name, Anreise und Nächte aus. Den Roster aus Excel fügst du im Tab VIP Roster mit „Aus Opera einfügen“ ein.</span></label>
+   <div class="row2"><label for="vi_name">Name des Gastes<input id="vi_name" data-vi="name" value="${esc(VI.name)}"></label><label for="vi_typ">VIP-Art<input id="vi_typ" data-vi="typ" value="${esc(VI.typ)}" list="vi_typs"></label></div>
+   <datalist id="vi_typs"><option>VIP Full payer</option><option>VIP</option><option>VVIP</option><option>Repeat guest</option></datalist>
+   <div class="row2"><label for="vi_arr">Anreise<input id="vi_arr" type="date" data-vi="arr" value="${esc(VI.arr)}"></label><label for="vi_n">Nächte<input id="vi_n" type="number" min="1" data-vi="n" value="${esc(VI.n)}"></label></div>
+   ${DEPS.map(d=>{const L=lines(d),pr=preset(d);return `<fieldset class="dep"><legend>${d}</legend>
+     ${pr.length?`<p class="hint" style="margin:0">Vorschläge antippen zum Hinzufügen, nochmal antippen zum Entfernen:</p><div class="chips">${pr.map(t=>{const on=L.includes(t);return `<button type="button" class="chip${on?' on':''}" data-chip="${d}" data-t="${esc(t)}" aria-pressed="${on}">${on?'✓ ':'+ '}${esc(t)}</button>`}).join('')}</div>`:''}
+     <p class="hint" style="margin:4px 0 0">In der E-Mail unter ${d} (${L.length}):</p>
+     ${L.length?`<ol class="pts">${L.map((t,i)=>`<li><input data-pt="${d}" data-i="${i}" value="${esc(t)}" aria-label="${d} Punkt ${i+1}"><button type="button" class="rm" data-rmpt="${d}" data-i="${i}" aria-label="Punkt entfernen" title="Entfernen">×</button></li>`).join('')}</ol>`:`<p class="none" style="font-size:14px">Noch keine Punkte. ${d} erscheint dann nicht in der E-Mail.</p>`}
+     <div class="addpt"><input data-add="${d}" placeholder="Neuen Punkt für ${d} schreiben …" aria-label="Neuer Punkt für ${d}"><button type="button" class="btn pri" data-addbtn="${d}">Hinzufügen</button></div>
+     <label class="chk" style="font-weight:400;font-size:14px"><input type="checkbox" data-keep="${d}"> Neuen Punkt auch als Vorschlag für nächstes Mal speichern</label></fieldset>`}).join('')}
+   <label for="vi_sig">Unterschrift<input id="vi_sig" data-vi="sig" value="${esc(VI.sig)}"></label>
+  </div>
+  <div><p class="hint" style="margin:0 0 4px">Vorschau</p><div class="mbpv"><div id="vi_p1"></div><div class="shot">Zimmer-Screenshot hier in Outlook einfügen</div><div id="vi_p2"></div></div>
+   <div class="bar" style="margin-top:10px"><button class="btn pri" id="vi_c1">1. Text bis zum Bild kopieren</button><button class="btn pri" id="vi_c2">2. Text nach dem Bild kopieren</button><button class="btn" id="vi_ca">Alles kopieren</button><button class="btn" id="vi_rs">Neu beginnen</button></div>
+   <p class="hint">Am schnellsten: Teil 1 in Outlook einfügen, den Zimmer-Screenshot einfügen, dann Teil 2. Was noch in [Klammern] steht, ist nicht ausgefüllt.</p></div></div></section>`;
+}
+function mailsTop(){
+  const tb=(m,l)=>`<button class="btn${MBmode===m?' pri':''}" data-mbmode="${m}" aria-pressed="${MBmode===m}">${l}</button>`;
+  return `<div class="bar">${tb('vip','VIP Internal E-Mail')}${tb('other','Andere E-Mails')}</div>`+(MBmode==='vip'?viHtmlBox():builderHtml());
+}
+function bindVI(){
+  const m=$('#main'),P=()=>viParts();
+  const upd=()=>{const p=P();const a=$('#vi_p1'),b=$('#vi_p2');if(a)a.textContent=p.p1;if(b)b.textContent=p.p2};
+  upd();
+  m.querySelectorAll('[data-vi]').forEach(el=>el.oninput=()=>{VI[el.dataset.vi]=el.value;saveVI();upd()});
+  const setL=(d,L)=>{VI.dep={...(VI.dep||{}),[d]:L.join('\n')};saveVI()};
+  const again=sel=>{render(true);const el=sel&&$('#main').querySelector(sel);if(el)el.focus({preventScroll:true})};
+  m.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const d=b.dataset.chip,t=b.dataset.t,L=lines(d),on=L.includes(t);
+    setL(d,on?L.filter(x=>x!==t):[...L,t]);toast(on?'Entfernt':'Hinzugefügt');again(`[data-chip="${d}"][data-t="${CSS.escape(t)}"]`)});
+  m.querySelectorAll('[data-pt]').forEach(el=>el.oninput=()=>{const d=el.dataset.pt,L=lines(d);L[+el.dataset.i]=el.value;VI.dep={...(VI.dep||{}),[d]:L.join('\n')};saveVI();upd()});
+  m.querySelectorAll('[data-rmpt]').forEach(b=>b.onclick=()=>{const d=b.dataset.rmpt,L=lines(d);L.splice(+b.dataset.i,1);setL(d,L);again(`[data-add="${d}"]`)});
+  const addPt=async d=>{const inp=m.querySelector(`[data-add="${d}"]`),t=inp.value.trim().replace(/^[-*•]\s*/,'');if(!t){inp.focus();return}
+    const keep=m.querySelector(`[data-keep="${d}"]`)?.checked;setL(d,[...lines(d),t]);
+    if(keep&&db&&!D.mails.some(x=>x.teil===d&&String(x.text||'').trim()===t)){try{await db.collection('mails').add(stamp({titel:t.slice(0,60),sprache:'Englisch',teil:d,betreff:'',text:t},true))}catch{toast('Vorschlag nicht gespeichert')}}
+    toast(keep?'Hinzugefügt und als Vorschlag gespeichert':'Hinzugefügt');again(`[data-add="${d}"]`)};
+  m.querySelectorAll('[data-addbtn]').forEach(b=>b.onclick=()=>addPt(b.dataset.addbtn));
+  m.querySelectorAll('[data-add]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addPt(el.dataset.add)}});
+  const g=$('#vi_g');if(g)g.onchange=()=>{const x=D.vip.find(y=>y._id===g.value);VI.gid=g.value;if(x){VI.name=x.name||'';VI.arr=x.anreise||'';VI.n=nights(x.anreise,x.abreise)}saveVI();render(true)};
+  const cp=async(part,ok)=>{const P=viParts(),txt=part===1?P.p1:part===2?P.p2:P.p1+'\n\n[Zimmer-Screenshot]\n\n'+P.p2;
+    try{if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([viHtml(part)],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}else await navigator.clipboard.writeText(txt);toast(ok)}
+    catch{try{await navigator.clipboard.writeText(txt);toast(ok)}catch{toast('Kopieren nicht erlaubt – bitte Text in der Vorschau markieren')}}};
+  $('#vi_c1').onclick=()=>cp(1,'Teil 1 kopiert');$('#vi_c2').onclick=()=>cp(2,'Teil 2 kopiert');$('#vi_ca').onclick=()=>cp(0,'E-Mail kopiert');
+  $('#vi_rs').onclick=()=>{const b=$('#vi_rs');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich leeren?';return}VI={gid:'',name:'',typ:VI.typ||'VIP Full payer',arr:'',n:'',dep:{},sig:VI.sig||'Kim'};saveVI();render(true)};
+}
+function builderHtml(){
+  const L=D.mails.filter(x=>x.sprache===MB.lang),langs=[...new Set([...S.mails.f[1][3].filter(l=>D.mails.some(x=>x.sprache===l))])];
+  const sel=t=>{const o=L.filter(x=>x.teil===t);return `<label for="mb_${t}">${t}<select id="mb_${t}" data-mb="${t}"><option value="">– keine –</option>${o.map(x=>`<option value="${esc(x._id)}" ${MB.pick[t]===x._id?'selected':''}>${esc(x.titel||'Ohne Titel')}</option>`).join('')}</select></label>`};
+  const inh=L.filter(x=>x.teil==='Inhalt');
+  const {betreff,text}=mbText(),phs=mbPhs();
+  return `<section class="box mb" style="margin-bottom:22px"><h3>E-Mail zusammenstellen</h3>
+  <div class="mbg"><div class="dlg" style="padding:0">
+   <label for="mb_lang">Sprache<select id="mb_lang">${(langs.length?langs:['Englisch']).map(l=>`<option ${l===MB.lang?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+   <label for="mb_vip">Gast aus VIP Roster übernehmen<select id="mb_vip"><option value="">– auswählen –</option>${[...D.vip].sort((a,b)=>String(a.anreise||'').localeCompare(String(b.anreise||''))).map(x=>`<option value="${esc(x._id)}">${esc([x.name,x.zimmer&&'Zi. '+x.zimmer,short(x.anreise)].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>
+   ${sel('Anrede')}${sel('Einleitung')}
+   <fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0"><legend style="font-size:14px;font-weight:600">Inhalt (mehrere möglich)</legend>${inh.length?inh.map(x=>`<label class="chk" style="font-weight:400"><input type="checkbox" data-mbi="${esc(x._id)}" ${MB.inh.includes(x._id)?'checked':''}> ${esc(x.titel||'Ohne Titel')}</label>`).join(''):'<span class="hint">Noch keine Inhalts-Bausteine in dieser Sprache.</span>'}</fieldset>
+   ${DEPS.map(d=>{const its=L.filter(x=>x.teil===d);return `<fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0"><legend style="font-size:14px;font-weight:600">${d}</legend>${its.map(x=>`<label class="chk" style="font-weight:400"><input type="checkbox" data-mbd="${esc(x._id)}" ${(MB.dep||[]).includes(x._id)?'checked':''}> ${esc(x.titel||x.text||'')}</label>`).join('')}<label style="font-weight:400;font-size:13px">Weitere Punkte (eine Zeile pro Punkt)<textarea data-mbx="${d}" rows="2" style="min-height:60px">${esc((MB.ext||{})[d]||'')}</textarea></label></fieldset>`}).join('')}
+   ${sel('Abschluss')}${sel('Grussformel')}
+   ${phs.length?`<div class="row2">${phs.map(p=>`<label>${esc(p)}<input data-ph="${esc(p)}" value="${esc(MB.ph[p]||'')}"></label>`).join('')}</div>`:''}
+  </div>
+  <div><p class="hint" style="margin:0 0 4px">Vorschau</p><div class="mbpv"><b id="mbsub">${esc(mbFill(betreff)||'Kein Betreff')}</b><div id="mbtx" dir="auto">${esc(mbFill(text)||'Links Bausteine auswählen.')}</div></div>
+   <div class="bar" style="margin-top:10px"><button class="btn pri" id="mbcp">Text kopieren</button><button class="btn" id="mbcs">Betreff kopieren</button><button class="btn" id="mbrs">Zurücksetzen</button></div>
+   <p class="hint">Was noch in [Klammern] steht, ist nicht ausgefüllt.</p></div></div></section>`;
+}
+const ZH='https://behindthedesk.github.io/zuerich-heute/';
+const KEYS=Object.keys(S),COLS=KEYS.filter(k=>S[k].f),NAVK=KEYS.filter(k=>!S[k].sub);
+const cnt=k=>S[k].panels?S[k].panels.reduce((n,p)=>n+D[p[0]].length,0):D[k].length;
+const D={};KEYS.forEach(k=>D[k]=[]);
+const ST={};KEYS.forEach(k=>ST[k]={q:'',fl:{},sort:S[k].sort,desc:!!S[k].desc});
+let db=null,uid=null,canW=null,loaded=new Set(),failed=false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dStr(new Date());
+const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return esc(s||'');const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const short=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.slice(8)+'.'+s.slice(5,7)+'.':esc(s||'');
+const wd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})};
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const flightLink=v=>{const c=String(v).toUpperCase().replace(/\s/g,'');return /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(c)?`<a href="https://www.flightaware.com/live/flight/${c}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="nw">✈ ${esc(c)}</a>`:esc(v)};
+const PC={Bestätigt:'g',Erledigt:'g',Bereit:'g',Aufgebaut:'g',Storniert:'r',Offen:'y',Angefragt:'y',Geplant:'y','Noch nicht':'y','In Bearbeitung':'b','In Vorbereitung':'b',Bestellt:'b',Unterwegs:'b','Mail geschickt':'b','Antwort erhalten':'g',Stark:'r',Leicht:'y'};
+const pill=v=>v?`<span class="pill ${PC[v]||''}">${esc(v)}</span>`:'';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function cell(k,fd,v,x){
+  const ty=fd[2];
+  if(k==='wecares'&&fd[0]==='followup'&&v){const due=x&&x.status!=='Erledigt'&&v<=todayStr();return due?`<span class="pill r">${fmtD(v)}</span>`:fmtD(v)}
+  if(ty==='date')return fmtD(v);
+  if(ty==='url'){const u=safeUrl(v);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Öffnen</a>`:''}
+  if(ty==='check')return v?'Ja':'';
+  if(fd[0]==='flug'&&v)return flightLink(v);
+  if(['status','kontakt','verkehr'].includes(fd[0]))return pill(v);
+  if(ty==='textarea'){const s=String(v||'');return esc(s.length>90?s.slice(0,90)+' …':s)}
+  return esc(v);
+}
+const OPEN={Offen:0,'In Bearbeitung':1};
+function rows(k){
+  const s=S[k],st=ST[k],q=st.q.toLowerCase();
+  const td=todayStr(),past=(s.view==='agenda'||s.hidePast)&&!st.past;
+  let r=D[k].filter(x=>{
+    if(past){const end=x.bis||x.datum;if(end&&end<td)return false}
+    for(const[f,v]of Object.entries(st.fl))if(v&&String(x[f]??'')!==v)return false;
+    if(!q)return true;
+    return s.f.some(fd=>String(x[fd[0]]??'').toLowerCase().includes(q));
+  });
+  const key=st.sort,dir=st.desc?-1:1;
+  r.sort((a,b)=>{let x=a[key]??'',y=b[key]??'';if(key==='datum'||key==='anreise'){x+=a.zeit||'';y+=b.zeit||''}
+    if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;
+    return String(x).localeCompare(String(y),'de',{numeric:true})*dir});
+  if(k==='wecares'||k==='cases')r.sort((a,b)=>(OPEN[a.status]??(a.status?2:0))-(OPEN[b.status]??(b.status?2:0)));
+  return r;
+}
+function nav(cur){
+  let h=`<a href="#start" class="${cur==='start'?'on':''}">Übersicht</a>`,g='';
+  for(const k of NAVK){const s=S[k];if(s.g!==g&&!(s.g==='Stadt'&&g==='Vorbereitung')){g=s.g;h+=`<div class="grp">${esc(g)}</div>`}
+    h+=`<a href="#${k}" class="${cur===k?'on':''}">${esc(s.t)}<span class="n">${cnt(k)||''}</span></a>`;
+    if(k==='occasions')h+=`<div class="grp">Stadt</div><a href="#zh" class="${cur==='zh'?'on':''}">Zürich heute</a>`}
+  h+=`<div class="grp">Daten</div><a href="#sicherung" class="${cur==='sicherung'?'on':''}">Sicherung${bkDue()?'<span class="n">!</span>':''}</a>`;
+  $('#nav').innerHTML=h;
+}
+function statusLine(){
+  if(failed)return '<p class="status">Der Speicher dieses Browsers ist nicht verfügbar (privates Fenster?). Einträge werden nicht gespeichert.</p>';
+  if(bkDue())return '<p class="status">Letzte Sicherung ist über eine Woche her. <a href="#sicherung">Jetzt sichern</a></p>';
+  if(!db)return '<p class="status">Verbindung zu den gemeinsamen Daten wird aufgebaut …</p>';
+  if(canW===false)return '<p class="status">Du hast Lesezugriff. Zum Bearbeiten braucht es mindestens die Rolle „Contributor“.</p>';
+  return '';
+}
+const box=(title,k,items,fn,none)=>`<section class="box"><h3>${title} <a href="#${k}">Alle</a></h3>${items.length?'<ul>'+items.map(x=>`<li data-k="${x._k||k}" data-id="${esc(x._id)}" style="cursor:pointer">${fn(x)}</li>`).join('')+'</ul>':`<p class="none">${none}</p>`}</section>`;
+function renderStart(){
+  const t=todayStr(),tm=new Date();tm.setDate(tm.getDate()+1);const tmr=dStr(tm);
+  const byT=(a,b)=>String(a.zeit||'').localeCompare(String(b.zeit||''));
+  const L=D.limo.filter(x=>x.datum===t&&x.status!=='Storniert').sort(byT);
+  const li=x=>`<span class="t">${esc(x.zeit||'–')}</span><span>${esc(x.gast||'')}${x.zimmer?' · Zi. '+esc(x.zimmer):''} ${x.flug?flightLink(x.flug):''}<br><span class="hint">${esc([x.fahrzeug,x.service==='Anreise'?x.abholung:x.ziel].filter(Boolean).join(' · '))}</span> ${pill(x.status)}</span>`;
+  const limoBox=`<section class="box"><h3>Limos heute <a href="#limo">Alle</a></h3><h4 class="dh">Anreise</h4>${L.filter(x=>x.service==='Anreise').length?'<ul>'+L.filter(x=>x.service==='Anreise').map(x=>`<li data-k="limo" data-id="${esc(x._id)}" style="cursor:pointer">${li(x)}</li>`).join('')+'</ul>':'<p class="none">Keine.</p>'}<h4 class="dh">Abreise</h4>${L.filter(x=>x.service!=='Anreise').length?'<ul>'+L.filter(x=>x.service!=='Anreise').map(x=>`<li data-k="limo" data-id="${esc(x._id)}" style="cursor:pointer">${li(x)}</li>`).join('')+'</ul>':'<p class="none">Keine.</p>'}</section>`;
+  const vArr=D.vip.filter(x=>x.anreise===t),vIn=D.vip.filter(x=>x.anreise&&x.anreise<t&&(!x.abreise||x.abreise>=t));
+  const vl=x=>`<span class="t">${esc(x.zimmer||'–')}</span><span>${esc(x.name||'')} <span class="hint">${esc(x.stufe||'')}</span>${x.amenity?'<br><span class="hint">'+esc(x.amenity)+'</span>':''}</span>`;
+  const vipBox=`<section class="box"><h3>VIPs <a href="#vip">Roster</a></h3><h4 class="dh">Anreise heute</h4>${vArr.length?'<ul>'+vArr.map(x=>`<li data-k="vip" data-id="${esc(x._id)}" style="cursor:pointer">${vl(x)}</li>`).join('')+'</ul>':'<p class="none">Keine.</p>'}<h4 class="dh">Im Haus</h4>${vIn.length?'<ul>'+vIn.map(x=>`<li data-k="vip" data-id="${esc(x._id)}" style="cursor:pointer">${vl(x)}</li>`).join('')+'</ul>':'<p class="none">Keine.</p>'}</section>`;
+  const byD=(a,b)=>String(a.datum||'').localeCompare(String(b.datum||''));
+  const fu=D.followups.filter(x=>!x.erledigt&&(!x.datum||x.datum<=t)).sort(byD);
+  const su=D.setups.filter(x=>(x.datum===t||x.datum===tmr)&&!x.erledigt).sort(byD);
+  const gi=D.bkgifts.filter(x=>!x.erledigt&&(!x.datum||x.datum<=t)).sort(byD),cc=D.bkcalls.filter(x=>!x.erledigt&&(!x.datum||x.datum<=t)).sort(byD);
+  const bl=(k,x,txt)=>`<li data-k="${k}" data-id="${esc(x._id)}" style="cursor:pointer"><span class="t">${esc(x.zimmer||'–')}</span><span>${esc(x.gast||'')}${x.datum&&x.datum<t?' <span class="pill r">seit '+short(x.datum)+'</span>':''}<br><span class="hint">${esc(String(txt||'').slice(0,90))}</span></span></li>`;
+  const bkBox=`<section class="box"><h3>Booking.com offen <a href="#booking">Alle</a></h3><h4 class="dh">Gifts</h4>${gi.length?'<ul>'+gi.map(x=>bl('bkgifts',x,x.gift)).join('')+'</ul>':'<p class="none">Keine.</p>'}<h4 class="dh">Courtesy Calls</h4>${cc.length?'<ul>'+cc.map(x=>bl('bkcalls',x,x.feedback)).join('')+'</ul>':'<p class="none">Keine.</p>'}</section>`;
+  const oc=D.occasions.filter(x=>(x.bis||x.datum||'9')>=t&&x.status!=='Erledigt').sort((a,b)=>String(a.datum||'').localeCompare(String(b.datum||''))).slice(0,4);
+  const cs=D.cases.filter(x=>x.status!=='Erledigt');
+  const ev=D.events.filter(x=>x.datum===t).sort(byT);
+  const rc=D.strassen.filter(x=>(!x.datum||x.datum<=t)&&(x.bis||x.datum||'')>=t);
+  return `<div class="head"><div><h2>Hallo Kim</h2><div class="today">${esc(wd(t))}</div></div></div>
+  <a class="zh" href="#zh"><span><b>Zürich heute</b><span class="hint">Wetter, Programm und Tipps für den Tag</span></span><span class="btn pri">Öffnen</span></a>
+  <div class="dash">
+   ${limoBox}
+   ${vipBox}
+   ${box('Follow-ups offen','wecares',fu.map(x=>({...x,_k:'followups'})),x=>`<span class="t">${short(x.datum)||'–'}</span><span>${esc(x.gast||'')}${x.zimmer?' · Zi. '+esc(x.zimmer):''}<br><span class="hint">${esc([String(x.followup||'').slice(0,90),x.wer].filter(Boolean).join(' · '))}</span></span>`,'Keine offenen Follow-ups.')}
+   ${box('Setups heute & morgen','setups',su,x=>`<span class="t">${x.datum===t?'heute':'morgen'}</span><span>${esc(x.occasion||'')}<br><span class="hint">${esc([String(x.todo||'').slice(0,90),x.amenity].filter(Boolean).join(' · '))}</span></span>`,'Keine Setups.')}
+   ${bkBox}
+   ${box('Special Cases offen','cases',cs,x=>`<span class="t">${esc(x.zimmer||'–')}</span><span>${esc(x.gast||'')} <span class="hint">${esc(x.kategorie||'')}</span><br><span class="hint">${esc(String(x.beschreibung||'').slice(0,100))}</span></span>`,'Keine offenen Fälle.')}
+   ${box('Nächste Special Occasions','occasions',oc,x=>`<span class="t">${short(x.datum)}</span><span>${esc(x.titel||x.anlass||'')}<br><span class="hint">${esc(x.verantwortlich||'')}</span> ${pill(x.status)}</span>`,'Nichts geplant.')}
+   ${box('Events heute','events',ev,x=>`<span class="t">${esc(x.zeit||'–')}</span><span>${esc(x.titel||'')}<br><span class="hint">${esc(x.ort||'')}</span> ${x.verkehr&&x.verkehr!=='Keine'?pill(x.verkehr):''}</span>`,'Heute keine Events eingetragen.')}
+   ${box('Strassensperren aktuell','strassen',rc,x=>`<span class="t">bis ${short(x.bis||x.datum)}</span><span>${esc(x.strasse||'')}<br><span class="hint">${esc([x.grund,x.zeiten].filter(Boolean).join(' · '))}</span></span>`,'Keine Sperrungen eingetragen.')}
+  </div>${statusLine()}`;
+}
+function renderSec(k){
+  if(S[k].panels)return renderGrid(k);
+  const s=S[k],st=ST[k],r=rows(k);
+  const w=canW!==false&&db;
+  let h=`<div class="head"><div><h2>${esc(s.t)}</h2><p class="lead">${esc(s.d)}</p></div></div>`;
+  if(s.auto)h+=`<div class="auto ${s.lock?'lock':''}"><i>${s.lock?'Vertraulich':'Hinweis'}</i><span>${esc(s.auto)}</span></div>`;
+  h+=`<div class="bar"><input type="search" id="q" placeholder="Suchen …" value="${esc(st.q)}" aria-label="Suchen">`;
+  for(const f of s.filt||[]){const fd=s.f.find(x=>x[0]===f);const vals=[...new Set(D[k].map(x=>x[f]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'de'));
+    h+=`<select data-fl="${f}" aria-label="${esc(fd[1])}"><option value="">${esc(fd[1])}: alle</option>${vals.map(v=>`<option ${st.fl[f]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
+  if(s.view==='cards'||s.view==='agenda')h+=`<select id="srt" aria-label="Sortieren">${s.f.filter(fd=>!['textarea','check'].includes(fd[2])).map(fd=>`<option value="${fd[0]}" ${st.sort===fd[0]?'selected':''}>Sortieren: ${esc(fd[1])}</option>`).join('')}</select><button class="btn" id="dir">${st.desc?'↓ absteigend':'↑ aufsteigend'}</button>`;
+  if(s.view==='agenda'||s.hidePast)h+=`<button class="btn" id="past">${st.past?'Nur ab heute':'Vergangene zeigen'}</button>`;
+  if(w)h+=`<button class="btn" id="csv">Aus Opera einfügen</button><button class="btn pri" id="add">+ Neu</button>`;
+  h+='</div>';
+  if(!r.length)h+=`<div class="empty">${D[k].length?'Keine Treffer für diese Suche.':(loaded.has(k)?'Noch keine Einträge. '+(w?'Mit „+ Neu“ oder „Aus Opera einfügen“ starten.':''):'Lädt …')}</div>`;
+  else if(s.view==='cards')h+='<div class="cards">'+r.map(x=>card(k,x)).join('')+'</div>';
+  else if(s.view==='agenda'){h+='<div class="dash" style="grid-template-columns:1fr">';
+    const groups={};r.forEach(x=>(groups[x.datum||'']??=[]).push(x));
+    for(const[d,xs]of Object.entries(groups))h+=`<section class="box"><h3>${d?esc(wd(d)):'Ohne Datum'}</h3><ul>${xs.map(x=>`<li data-id="${esc(x._id)}" style="cursor:pointer"><span class="t">${esc(x[s.ag.t]||'–')}</span><span>${esc(s.ag.ti(x))} ${pill(x.status)}<br><span class="hint">${esc(s.ag.sub(x).filter(Boolean).join(' · '))}</span></span></li>`).join('')}</ul></section>`;
+    h+='</div>'}
+  else{const cols=s.cols.map(c=>s.f.find(x=>x[0]===c));
+    h+=`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th data-s="${c[0]}" class="${st.sort===c[0]?'s'+(st.desc?' d':''):''}">${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr data-id="${esc(x._id)}">${cols.map(c=>`<td class="${['date','time'].includes(c[2])?'nw':''}">${cell(k,c,x[c[0]],x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+  h+=`<p class="status">${r.length} von ${D[k].length} Einträgen</p>`+statusLine();
+  return k==='mails'?h.replace('<div class="bar">',mailsTop()+`<h3 style="margin:8px 0 12px">${MBmode==='vip'?'Vorschläge pro Abteilung und weitere Bausteine':'Bausteine'}</h3><div class="bar">`):h;
+}
+function gridCell(c,fd,x){
+  const[f,l,ty,opts]=fd,v=x[f]??'',a=`data-f="${f}" aria-label="${esc(l)}"`;
+  if(ty==='check')return `<td class="ck"><input type="checkbox" ${a} ${v?'checked':''}></td>`;
+  if(ty==='select')return `<td><select ${a}><option value=""></option>${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}${v&&!opts.includes(v)?`<option selected>${esc(v)}</option>`:''}</select></td>`;
+  if(ty==='textarea')return `<td class="ta"><textarea rows="1" ${a}>${esc(v)}</textarea></td>`;
+  return `<td><input type="${ty==='date'?'date':ty==='time'?'time':'text'}" ${a} value="${esc(v)}"></td>`;
+}
+function renderGrid(k){
+  const s=S[k],w=canW!==false&&db,hp=s.panels.some(p=>S[p[0]].hidePast),st0=ST[s.panels[0][0]];
+  let h=`<div class="head"><div><h2>${esc(s.t)}</h2><p class="lead">${esc(s.d)}</p></div></div>`;
+  if(s.auto)h+=`<div class="auto"><i>Hinweis</i><span>${esc(s.auto)}</span></div>`;
+  h+=`<div class="bar"><input type="search" id="q" placeholder="Suchen …" value="${esc(ST[k].q)}" aria-label="Suchen">${hp?`<button class="btn" id="gpast">${st0.past?'Nur ab heute':'Vergangene zeigen'}</button>`:''}</div>`;
+  h+=`<div class="panels" style="grid-template-columns:${s.panels.map(p=>'minmax(0,'+p[2]+'fr)').join(' ')}">`;
+  for(const[c,title]of s.panels){const cs=S[c],r=rows(c);
+    h+=`<section class="box gp"><h3>${esc(title||cs.t)} <span class="hint">${r.length} Einträge</span></h3>
+    ${w?`<div class="bar" style="margin:0 0 10px"><button class="btn sm pri" data-addrow="${c}">+ Zeile</button><button class="btn sm" data-csv="${c}">Aus Opera einfügen</button></div>`:''}
+    <div class="scroll"><table class="gridt"><thead><tr>${cs.f.map(fd=>`<th class="${fd[2]==='textarea'?'w':fd[2]==='check'?'ck':fd[2]==='date'?'d':''}">${esc(fd[1])}</th>`).join('')}<th class="ck"></th></tr></thead><tbody>
+    ${r.length?r.map(x=>`<tr data-c="${c}" data-id="${esc(x._id)}" class="${x.erledigt||x.status==='Erledigt'?'done':''}">${cs.f.map(fd=>gridCell(c,fd,x)).join('')}<td class="ck">${w?`<button class="x" data-del aria-label="Zeile löschen" title="Löschen">×</button>`:''}</td></tr>`).join(''):`<tr><td colspan="${cs.f.length+1}" class="none" style="padding:14px">${loaded.has(c)?(D[c].length?'Keine Treffer.':'Noch leer. Mit „+ Zeile“ starten.'):'Lädt …'}</td></tr>`}
+    </tbody></table></div></section>`}
+  return h+'</div>'+statusLine();
+}
+async function saveCell(el){
+  const tr=el.closest('tr'),c=tr.dataset.c,id=tr.dataset.id,f=el.dataset.f,v=el.type==='checkbox'?el.checked:el.value.trim();
+  const x=D[c].find(y=>y._id===id);if(!x||(x[f]??(el.type==='checkbox'?false:''))===v)return;
+  try{await db.collection(c).doc(id).update({[f]:v,_t:Date.now()});if(f==='erledigt'||f==='status')tr.classList.toggle('done',v===true||v==='Erledigt')}catch{toast('Speichern fehlgeschlagen')}
+}
+function bindGrid(k){
+  const m=$('#main'),w=canW!==false&&db;
+  if(!w)m.querySelectorAll('.gridt [data-f]').forEach(e=>e.disabled=true);
+  m.querySelectorAll('.gridt [data-f]').forEach(el=>{el.onchange=()=>saveCell(el)});
+  m.querySelectorAll('.gridt [data-del]').forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Löschen?';b.classList.add('sure');setTimeout(()=>{b.dataset.sure='';b.textContent='×';b.classList.remove('sure')},3000);return}
+    const tr=b.closest('tr');try{await db.collection(tr.dataset.c).doc(tr.dataset.id).delete();toast('Gelöscht')}catch{toast('Löschen fehlgeschlagen')}});
+  m.querySelectorAll('[data-addrow]').forEach(b=>b.onclick=async()=>{const c=b.dataset.addrow,o={};S[c].f.forEach(([f,,ty])=>o[f]=ty==='check'?false:'');o.datum=todayStr();
+    try{const ref=await db.collection(c).add(stamp(o,true));focusNew={c,id:ref&&ref.id};tryFocus()}catch{toast('Speichern fehlgeschlagen')}});
+  m.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csvDlg(b.dataset.csv));
+  const gp=$('#gpast');if(gp)gp.onclick=()=>{S[k].panels.forEach(p=>ST[p[0]].past=!ST[p[0]].past);render()};
+  tryFocus();
+}
+function tryFocus(){if(!focusNew)return;const tr=document.querySelector(`tr[data-c="${focusNew.c}"][data-id="${CSS.escape(focusNew.id||'')}"]`);if(!tr)return;
+  const el=tr.querySelectorAll('[data-f]')[1]||tr.querySelector('[data-f]');focusNew=null;if(el){el.focus();el.scrollIntoView({block:'nearest'})}}
+function bindMB(){
+  const m=$('#main');
+  m.querySelectorAll('[data-mbmode]').forEach(b=>b.onclick=()=>{MBmode=b.dataset.mbmode;try{localStorage.setItem('grMBmode',MBmode)}catch{}render(true)});
+  if(MBmode==='vip'){bindVI();return}
+  const l=$('#mb_lang');if(l)l.onchange=()=>{MB.lang=l.value;saveMB();render(true)};
+  m.querySelectorAll('[data-mb]').forEach(el=>el.onchange=()=>{MB.pick[el.dataset.mb]=el.value;saveMB();render(true)});
+  m.querySelectorAll('[data-mbi]').forEach(el=>el.onchange=()=>{const id=el.dataset.mbi;MB.inh=el.checked?[...MB.inh,id]:MB.inh.filter(x=>x!==id);saveMB();render(true)});
+  const upd=()=>{const t=mbText();$('#mbsub').textContent=mbFill(t.betreff)||'Kein Betreff';$('#mbtx').textContent=mbFill(t.text)||'Links Bausteine auswählen.'};
+  m.querySelectorAll('[data-mbd]').forEach(el=>el.onchange=()=>{const id=el.dataset.mbd,d=MB.dep||[];MB.dep=el.checked?[...d,id]:d.filter(x=>x!==id);saveMB();render(true)});
+  m.querySelectorAll('[data-mbx]').forEach(el=>el.oninput=()=>{MB.ext={...(MB.ext||{}),[el.dataset.mbx]:el.value};saveMB();upd()});
+  m.querySelectorAll('[data-ph]').forEach(el=>el.oninput=()=>{MB.ph[el.dataset.ph]=el.value;saveMB();upd()});
+  const vp=$('#mb_vip');if(vp)vp.onchange=()=>{const x=D.vip.find(y=>y._id===vp.value);if(!x)return;
+    Object.assign(MB.ph,{Name:x.name||'',Zimmer:x.zimmer||'',Anreise:fmtD(x.anreise),Abreise:fmtD(x.abreise),'VIP-Stufe':x.stufe||'',Amenity:x.amenity||'',Vorlieben:x.vorlieben||'',Reservierungsnr:x.conf||'',Notiz:x.notiz||'',Nächte:(()=>{const a=Date.parse(x.anreise),b=Date.parse(x.abreise);return a&&b&&b>a?String(Math.round((b-a)/864e5)):''})()});saveMB();render(true)};
+  const cp=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast(ok)}catch{toast('Kopieren nicht erlaubt – bitte Text markieren')}};
+  $('#mbcp').onclick=()=>cp(mbFill(mbText().text),'Text kopiert');
+  $('#mbcs').onclick=()=>cp(mbFill(mbText().betreff),'Betreff kopiert');
+  $('#mbrs').onclick=()=>{MB.pick={};MB.inh=[];MB.ph={};MB.dep=[];MB.ext={};saveMB();render(true)};
+}
+function card(k,x){
+  const s=S[k],tf=x.titel||x.strasse||x.anlass||'';
+  const meta=s.f.filter(fd=>['date','select','text',undefined].includes(fd[2])&&!['titel','strasse','status'].includes(fd[0])).map(fd=>fd[2]==='date'?fmtD(x[fd[0]]):esc(x[fd[0]]||'')).filter(Boolean).join(' · ');
+  const body=s.f.filter(fd=>fd[2]==='textarea').map(fd=>x[fd[0]]?`<b>${esc(fd[1])}</b>\n`+esc(x[fd[0]]):'').filter(Boolean).join('\n\n');
+  const url=s.f.find(fd=>fd[2]==='url');
+  return `<article class="card" data-id="${esc(x._id)}"><h3>${esc(tf||'Ohne Titel')}</h3>${meta?`<div class="meta">${meta}</div>`:''}${x.status?`<div>${pill(x.status)}</div>`:''}${body?`<div class="body" dir="auto">${body}</div>`:''}<div class="acts">${url&&safeUrl(x[url[0]])?`<a href="${esc(safeUrl(x[url[0]]))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Quelle öffnen</a>`:''}</div></article>`;
+}
+function route(){return (location.hash||'#start').slice(1)}
+let pend=false,focusNew=null;
+const busy=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('.gridt,.mb')&&a.matches('input:not([type=checkbox]),textarea'))};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!busy()){pend=false;render()}},0));
+function render(force){
+  if($('#dlg').open)return;
+  if(!force&&busy()){pend=true;return}
+  const cur=route();
+  if(cur==='zh'||cur==='sicherung'){nav(cur);const mm=$('#main');if(cur==='zh'){if(mm.dataset.v!=='zh'){mm.dataset.v='zh';mm.innerHTML=`<div class="head"><div><h2>Zürich heute</h2></div></div><div class="zhwrap"><iframe src="${ZH}" title="Zürich heute" loading="lazy"></iframe><p class="hint"><a href="${ZH}" target="_blank" rel="noopener">In neuem Fenster öffnen ↗</a></p></div>`}}else{mm.dataset.v='bk';mm.innerHTML=renderBackup();bindBackup()}return}
+  $('#main').dataset.v='';
+  const k=S[cur]&&!S[cur].sub?cur:'start';nav(k);
+  const m=$('#main'),qf=document.activeElement&&document.activeElement.id==='q',pos=qf?document.activeElement.selectionStart:0;
+  m.innerHTML=k==='start'?renderStart():renderSec(k);
+  if(k==='start'){m.querySelectorAll('[data-k]').forEach(el=>el.onclick=e=>{if(e.target.closest('a'))return;edit(el.dataset.k,D[el.dataset.k].find(x=>x._id===el.dataset.id))});return}
+  const q=$('#q');q.oninput=e=>{ST[k].q=e.target.value;(S[k].panels||[]).forEach(p=>ST[p[0]].q=e.target.value);render()};
+  if(S[k].panels){if(qf){q.focus();q.setSelectionRange(pos,pos)}bindGrid(k);return}
+  if(k==='mails')bindMB();
+  if(qf){q.focus();q.setSelectionRange(pos,pos)}
+  m.querySelectorAll('[data-fl]').forEach(el=>el.onchange=()=>{ST[k].fl[el.dataset.fl]=el.value;render()});
+  m.querySelectorAll('th[data-s]').forEach(el=>el.onclick=()=>{const st=ST[k];if(st.sort===el.dataset.s)st.desc=!st.desc;else{st.sort=el.dataset.s;st.desc=false}render()});
+  const srt=$('#srt');if(srt)srt.onchange=()=>{ST[k].sort=srt.value;render()};
+  const pb=$('#past');if(pb)pb.onclick=()=>{ST[k].past=!ST[k].past;render()};
+  const dir=$('#dir');if(dir)dir.onclick=()=>{ST[k].desc=!ST[k].desc;render()};
+  const add=$('#add');if(add)add.onclick=()=>edit(k,null);
+  const csv=$('#csv');if(csv)csv.onclick=()=>csvDlg(k);
+  m.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{if(e.target.closest('button,a'))return;edit(k,D[k].find(x=>x._id===el.dataset.id))});
+}
+function stamp(o,isNew){const now=Date.now();o._t=now;if(isNew){o._c=now;o._by=uid||''}return o}
+function fieldHtml(fd,v){
+  const[k,l,ty,opts]=fd,id='f_'+k;
+  if(ty==='textarea')return `<label for="${id}">${esc(l)}<textarea id="${id}" name="${k}">${esc(v||'')}</textarea></label>`;
+  if(ty==='select')return `<label for="${id}">${esc(l)}<select id="${id}" name="${k}"><option value=""></option>${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}${v&&!opts.includes(v)?`<option selected>${esc(v)}</option>`:''}</select></label>`;
+  if(ty==='check')return `<label class="chk"><input type="checkbox" name="${k}" ${v?'checked':''}> ${esc(l)}</label>`;
+  return `<label for="${id}">${esc(l)}<input id="${id}" name="${k}" type="${ty==='date'?'date':ty==='time'?'time':ty==='url'?'url':'text'}" value="${esc(v||'')}" ${ty==='url'?'placeholder="https://…"':''}></label>`;
+}
+function edit(k,x){
+  if(!x&&x!==null)return;
+  const s=S[k],w=canW!==false&&db,dlg=$('#dlg');
+  const fs=s.f;let inner='';
+  for(let i=0;i<fs.length;i++){const a=fs[i],b=fs[i+1];
+    if(b&&['date','time'].includes(a[2])&&['date','time'].includes(b[2])){inner+=`<div class="row2">${fieldHtml(a,x?.[a[0]])}${fieldHtml(b,x?.[b[0]])}</div>`;i++}
+    else inner+=fieldHtml(a,x?x[a[0]]:'')}
+  dlg.innerHTML=`<form class="dlg" id="frm"><h3 style="font-size:20px">${x?'Eintrag bearbeiten':'Neuer Eintrag'} · ${esc(s.t)}</h3>${inner}
+   <div class="foot">${x&&w?'<button type="button" class="btn del" id="rm">Löschen</button>':''}<span class="sp"></span><button type="button" class="btn" id="cx">Schliessen</button>${w?'<button class="btn pri" id="sv">Speichern</button>':''}</div></form>`;
+  if(!w)dlg.querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);
+  if(!x){const d=dlg.querySelector('input[type=date]');if(d)d.value=todayStr()}
+  dlg.showModal();
+  const close=()=>{dlg.close();render()};
+  $('#cx').onclick=close;dlg.onclose=()=>render();
+  const rm=$('#rm');if(rm)rm.onclick=async()=>{if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Wirklich löschen?';return}
+    try{await db.collection(k).doc(x._id).delete();close();toast('Gelöscht')}catch{toast('Löschen fehlgeschlagen')}};
+  $('#frm').onsubmit=async e=>{e.preventDefault();const sv=$('#sv');sv.disabled=true;sv.textContent='Speichert …';
+    const fdata=new FormData(e.target),o={};
+    try{
+      for(const[key,,ty]of fs){o[key]=ty==='check'?fdata.get(key)==='on':String(fdata.get(key)||'').trim()}
+      if(x){await db.collection(k).doc(x._id).set(stamp({_c:x._c||Date.now(),_by:x._by||'',...o},false))}
+      else await db.collection(k).add(stamp(o,true));
+      close();toast('Gespeichert')
+    }catch(err){sv.disabled=false;sv.textContent='Speichern';toast(err&&err.code==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen':'Speichern fehlgeschlagen')}
+  };
+}
+// Opera / Excel paste
+const ALIAS={gast:['name','guest','guest name','gastname','last name','nachname'],name:['guest','guest name','gast','gastname','last name','nachname'],zimmer:['room','room no','room no.','rm','zi','zimmer nr'],
+ anreise:['arrival','arr','arrival date','anreisedatum'],abreise:['departure','dep','departure date','abreisedatum'],conf:['conf','conf.','conf no','conf. no','conf. no.','confirmation','confirmation no','res no','reservation'],
+ stufe:['vip','vip status','vip code','vip level'],resnr:['external ref','ext. ref','external reference','booking.com','ota','ota ref','ref'],datum:['date','datum'],zeit:['time'],
+ wuensche:['comments','comment','remarks','specials','preferences'],vorlieben:['preferences','prefs','specials','comments'],notiz:['notes','note','remarks'],
+ beschreibung:['description','details','issue'],massnahme:['action','action taken','recovery'],followup:['follow up','follow-up','follow up date'],verantwortlich:['owner','assigned','assigned to'],
+ art:['type'],thema:['subject','topic','category'],status:['status'],anlass:['occasion','event'],setup:['setup','amenity','amenities'],amenity:['amenity','amenities'],genius:['genius','genius level']};
+const MON={jan:1,feb:2,mar:3,mär:3,apr:4,may:5,mai:5,jun:6,jul:7,aug:8,sep:9,oct:10,okt:10,nov:11,dec:12,dez:12};
+function parseCsv(t){
+  const first=t.split('\n')[0];const sep=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&f==='')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);out.push(row)}
+  return out.filter(r=>r.some(v=>v.trim()));
+}
+function normDate(v){v=v.trim();let m=v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/);if(m)return (m[3].length===2?'20'+m[3]:m[3])+'-'+pad(m[2])+'-'+pad(m[1]);
+  m=v.match(/^(\d{1,2})[-\s.]([A-Za-zäÄ]{3})[a-z]*[-\s.,]+(\d{2,4})$/);if(m&&MON[m[2].toLowerCase()])return (m[3].length===2?'20'+m[3]:m[3])+'-'+pad(MON[m[2].toLowerCase()])+'-'+pad(m[1]);return v}
+function csvDlg(k){
+  const s=S[k],dlg=$('#dlg'),heads=s.f.map(f=>f[1]);
+  dlg.innerHTML=`<form class="dlg" id="cf"><h3 style="font-size:20px">Aus Opera einfügen · ${esc(s.t)}</h3>
+  <p class="hint" style="margin:0">Liste in Opera oder Excel markieren, kopieren und hier einfügen. Die erste Zeile sind die Spaltennamen. Englische Opera-Namen wie Name, Room, Arrival, Departure, Conf. No, VIP werden erkannt, ebenso: ${esc(heads.join(', '))}. Datum als 24.12.2026, 24.12.26 oder 24-DEC-26.</p>
+  <textarea id="ct" style="min-height:200px;font-family:ui-monospace,monospace;font-size:14px" placeholder="${esc(heads.join('\t'))}"></textarea><p class="hint" id="cinfo" style="margin:0"></p>
+  <div class="foot"><span class="sp"></span><button type="button" class="btn" id="cx">Abbrechen</button><button class="btn pri" id="ci">Übernehmen</button></div></form>`;
+  dlg.showModal();$('#cx').onclick=()=>dlg.close();dlg.onclose=()=>render();
+  const map=hs=>{const used=new Set();return hs.map(h=>{h=h.trim().toLowerCase().replace(/\s+/g,' ');if(!h)return null;
+    const f=s.f.find(f=>!used.has(f[0])&&(f[1].toLowerCase()===h||f[0]===h))||s.f.find(f=>!used.has(f[0])&&(ALIAS[f[0]]||[]).includes(h))||s.f.find(f=>!used.has(f[0])&&h.length>2&&f[1].toLowerCase().startsWith(h));
+    if(f)used.add(f[0]);return f||null})};
+  $('#ct').oninput=()=>{const r=parseCsv($('#ct').value);if(!r.length){$('#cinfo').textContent='';return}const m=map(r[0]);$('#cinfo').textContent=`${r.length-1} Zeilen. Zugeordnet: ${m.map((f,i)=>f?r[0][i].trim()+' → '+f[1]:'').filter(Boolean).join(', ')||'keine Spalte erkannt'}`};
+  $('#cf').onsubmit=async e=>{e.preventDefault();const r=parseCsv($('#ct').value);if(r.length<2)return;const m=map(r[0]);if(!m.some(Boolean)){toast('Keine Spalte erkannt');return}
+    const b=$('#ci');b.disabled=true;let n=0;
+    try{for(const row of r.slice(1)){const o={};m.forEach((f,i)=>{if(!f)return;let v=(row[i]||'').trim();if(f[2]==='date')v=normDate(v);if(f[2]==='check')v=/^(ja|x|1|true|yes)$/i.test(v);o[f[0]]=v});
+      await db.collection(k).add(stamp(o,true));n++;b.textContent=`${n} / ${r.length-1} …`}
+      dlg.close();toast(n+' Einträge übernommen')}
+    catch(err){b.disabled=false;b.textContent='Übernehmen';toast(`Abgebrochen nach ${n} Einträgen`)}};
+}
+window.addEventListener('hashchange',()=>render(true));
+render();
+// Speicher: localStorage in diesem Browser (keine Daten auf GitHub). Gleiche Schnittstelle wie vorher.
+const LSP='kimi:',SEED={"mails": {"de-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Anrede", "text": "Guten Tag [Name]", "titel": "Guten Tag [Name]"}, "de-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Grussformel", "text": "Freundliche Grüsse\n\n[Dein Name]\nGuest Relations", "titel": "Freundliche Grüsse"}, "de-vip-pre": {"_t": 1797169900000, "betreff": "Ihr Aufenthalt bei uns ab [Anreise]", "sprache": "Deutsch", "teil": "Inhalt", "text": "Wir freuen uns sehr, Sie am [Anreise] bei uns begrüssen zu dürfen, und möchten Ihren Aufenthalt bis zum [Abreise] so angenehm wie möglich gestalten.\n\nDürfen wir Sie nach Ihrer voraussichtlichen Ankunftszeit fragen und ob wir einen Transfer vom Flughafen oder Bahnhof organisieren dürfen? Gerne berücksichtigen wir auch Wünsche, Allergien oder einen besonderen Anlass.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "en-abschluss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Abschluss", "text": "Should you need anything before your arrival, please do not hesitate to contact me directly.", "titel": "Gerne zur Verfügung"}, "en-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Anrede", "text": "Dear [Name],", "titel": "Dear [Name]"}, "en-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Grussformel", "text": "Warm regards,\n\n[Dein Name]\nGuest Relations", "titel": "Warm regards"}, "en-kind": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Grussformel", "text": "Kind regards,\n[Dein Name]", "titel": "Kind regards"}, "en-team": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Anrede", "text": "Dear Team,", "titel": "Dear Team (intern)"}, "en-thanks": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Abschluss", "text": "Thank you for your support in making the guest stay an exceptional one!", "titel": "Thank you for your support (intern)"}, "en-vip-intern": {"_t": 1797170100000, "betreff": "VIP arrival [Anreise]: [Name]", "sprache": "Englisch", "teil": "Einleitung", "text": "It is my pleasure to inform you about our [VIP-Stufe] guest [Name] staying with us from the [Anreise] for [Nächte] Nights.\n\n[Name]\n[Nächte] Nights ETA [ETA] on the [Anreise]\n\n(Bild hier in Outlook einfügen)", "titel": "VIP Internal: Einleitung + Gast"}, "en-vip-pre": {"_t": 1797169900000, "betreff": "Your upcoming stay with us on [Anreise]", "sprache": "Englisch", "teil": "Inhalt", "text": "We are delighted to welcome you on [Anreise] and look forward to making your stay until [Abreise] truly memorable.\n\nTo prepare everything to your liking, may we ask for your estimated arrival time and whether you would like us to arrange a transfer from the airport or train station? Please also let us know of any preferences, dietary requirements or special occasions we should be aware of.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "eng1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@ENG", "text": "TOP VIP check", "titel": "TOP VIP check"}, "fo1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "Call MOD to welcome the guests", "titel": "Call MOD to welcome the guests"}, "fo2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "TOP VIP check in", "titel": "TOP VIP check in"}, "fo3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "guest is traveling with 2 Kids (aged 9 & 10) please provide them with the kids Passport by arrival", "titel": "Kids Passport by arrival"}, "hou1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "TOP VIP check", "titel": "TOP VIP check"}, "hou2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "open connecting doors", "titel": "Open connecting doors"}, "hou3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "nice flowers in the Suite", "titel": "Nice flowers in the Suite"}, "hou4": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "Please setup in the TWIN room 2x Kids setup", "titel": "Kids setup in TWIN room"}, "rs1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "In suite : 3FRUITS + AM03 middle etagere + CH004 + tea selection", "titel": "In suite: Fruits, Etagere, Tea"}, "rs2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "in TWIN room : 2x KIDSA + 2FRUITS", "titel": "In TWIN room: Kids amenity"}}};
+function lsDb(){
+  const subs={},rd=c=>{try{return JSON.parse(localStorage.getItem(LSP+c)||'{}')}catch{return {}}};
+  const snap=c=>{const o=rd(c);return{docs:Object.entries(o).map(([id,d])=>({id,data:()=>({...d})})),metadata:{fromCache:false}}};
+  const fire=c=>(subs[c]||[]).forEach(f=>f(snap(c)));
+  const wr=(c,o)=>{localStorage.setItem(LSP+c,JSON.stringify(o));localStorage.setItem(LSP+'_changed',String(Date.now()));fire(c)};
+  const clean=d=>{const o={...d};delete o._id;return o};
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  addEventListener('storage',e=>{if(e.key&&e.key.startsWith(LSP))fire(e.key.slice(LSP.length))});
+  return{fireAll:()=>Object.keys(subs).forEach(fire),read:rd,
+    collection:c=>({
+      onSnapshot(f){(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snap(c)));return()=>{}},
+      async add(d){const o=rd(c),id=nid();o[id]=clean(d);wr(c,o);return{id}},
+      doc:id=>({async set(d){const o=rd(c);o[id]=clean(d);wr(c,o)},
+        async update(p){const o=rd(c);if(!o[id])throw new Error('nicht gefunden');Object.assign(o[id],p);wr(c,o)},
+        async delete(){const o=rd(c);delete o[id];wr(c,o)}})})};
+}
+function lsGet(k){try{return localStorage.getItem(LSP+k)}catch{return null}}
+function bkDue(){const ch=+lsGet('_changed')||0,bk=+lsGet('_backup')||0;return ch>bk&&Date.now()-Math.max(bk,+lsGet('_first')||0)>7*864e5}
+function fmtTs(t){return t?new Date(+t).toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'}):'noch nie'}
+function renderBackup(){
+  const n=COLS.reduce((a,k)=>a+D[k].length,0);
+  return `<div class="head"><div><h2>Sicherung</h2><p class="lead">Einträge sichern und auf einem anderen Computer wieder einspielen.</p></div></div>
+  <section class="box"><h3>Wo sind die Daten?</h3><p>Alle Einträge (${n}) sind nur hier in diesem Browser auf diesem Computer gespeichert. Sie gehen nicht ins Internet und liegen nicht auf GitHub. Darum: regelmässig eine Sicherungsdatei herunterladen und gut ablegen (z. B. im persönlichen Laufwerk). Wer den Browser-Verlauf mit „Website-Daten“ löscht, löscht auch die Einträge.</p>
+  <p class="hint">Letzte Sicherung: ${fmtTs(lsGet('_backup'))} · Letzte Änderung: ${fmtTs(lsGet('_changed'))}</p>
+  <p><button class="btn pri" id="bkDl">Sicherung herunterladen</button></p></section>
+  <section class="box"><h3>Sicherung einspielen</h3><p>Zum Beispiel auf einem neuen Computer oder nach dem Löschen. Achtung: ersetzt alle Einträge in diesem Browser durch die aus der Datei.</p>
+  <p><input type="file" id="bkUp" accept=".json,application/json"></p></section>`}
+function bindBackup(){
+  $('#bkDl').onclick=()=>{const o={app:'kimi-tool',v:1,at:new Date().toISOString(),data:{}};for(const k of COLS)o.data[k]=db.read(k);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='kimi-tool-sicherung-'+todayStr()+'.json';document.body.append(a);a.click();a.remove();
+    try{localStorage.setItem(LSP+'_backup',String(Date.now()))}catch{}toast('Sicherung heruntergeladen');render(true)};
+  $('#bkUp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const o=JSON.parse(await f.text());if(!o||o.app!=='kimi-tool'||!o.data)throw 0;
+      if(!confirm('Alle Einträge in diesem Browser durch die Sicherung vom '+String(o.at||'').slice(0,10)+' ersetzen?'))return;
+      for(const k of COLS)localStorage.setItem(LSP+k,JSON.stringify(o.data[k]||{}));localStorage.setItem(LSP+'_backup',String(Date.now()));
+      db.fireAll();toast('Sicherung eingespielt');render(true)}catch{toast('Datei ist keine Kimi-Tool-Sicherung')}}}
+try{
+  if(localStorage.getItem(LSP+'_init')===null){for(const[k,v]of Object.entries(SEED))if(localStorage.getItem(LSP+k)===null)localStorage.setItem(LSP+k,JSON.stringify(v));localStorage.setItem(LSP+'_init','1');localStorage.setItem(LSP+'_first',String(Date.now()))}
+  db=lsDb();canW=true;uid='kim';
+  for(const k of COLS){db.collection(k).onSnapshot(snap=>{D[k]=snap.docs.map(d=>({...d.data(),_id:d.id}));loaded.add(k);render()})}
+}catch(e){failed=true}
+render();
+}
+</script>
+</body>
+</html>
