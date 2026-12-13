@@ -120,6 +120,7 @@ dialog::backdrop{background:rgba(20,18,15,.5)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:5;padding:10px 12px}.brand{margin:0 4px 8px}.nav{flex-direction:row;overflow-x:auto;gap:4px}.nav a{flex:none;white-space:nowrap}.nav .grp,.nav .n{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.dlg .row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.lock{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}.lockbox{width:min(400px,100%);display:flex;flex-direction:column;gap:12px}.lockbox h2{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:40px;margin:0}.lockbox label{display:flex;flex-direction:column;gap:4px}.lockbox .err{color:var(--red);min-height:1em;margin:0}.linkbtn{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit}.app[hidden]{display:none}
 .zhwrap iframe{width:100%;height:calc(100vh - 90px);border:1px solid var(--line,#ddd);background:#fff}
 .zhwrap .hint{margin-top:6px}
 </style>
@@ -321,7 +322,7 @@ function nav(cur){
   for(const k of NAVK){const s=S[k];if(s.g!==g&&!(s.g==='Stadt'&&g==='Vorbereitung')){g=s.g;h+=`<div class="grp">${esc(g)}</div>`}
     h+=`<a href="#${k}" class="${cur===k?'on':''}">${esc(s.t)}<span class="n">${cnt(k)||''}</span></a>`;
     if(k==='occasions')h+=`<div class="grp">Stadt</div><a href="#zh" class="${cur==='zh'?'on':''}">Zürich heute</a>`}
-  h+=`<div class="grp">Daten</div><a href="#sicherung" class="${cur==='sicherung'?'on':''}">Sicherung${bkDue()?'<span class="n">!</span>':''}</a>`;
+  h+=`<div class="grp">Daten</div><a href="#sicherung" class="${cur==='sicherung'?'on':''}">Sicherung &amp; Passwort${bkDue()?'<span class="n">!</span>':''}</a>`;
   $('#nav').innerHTML=h;
 }
 function statusLine(){
@@ -554,50 +555,86 @@ function csvDlg(k){
 }
 window.addEventListener('hashchange',()=>render(true));
 render();
-// Speicher: localStorage in diesem Browser (keine Daten auf GitHub). Gleiche Schnittstelle wie vorher.
-const LSP='kimi:',SEED={"mails": {"de-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Anrede", "text": "Guten Tag [Name]", "titel": "Guten Tag [Name]"}, "de-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Grussformel", "text": "Freundliche Grüsse\n\n[Dein Name]\nGuest Relations", "titel": "Freundliche Grüsse"}, "de-vip-pre": {"_t": 1797169900000, "betreff": "Ihr Aufenthalt bei uns ab [Anreise]", "sprache": "Deutsch", "teil": "Inhalt", "text": "Wir freuen uns sehr, Sie am [Anreise] bei uns begrüssen zu dürfen, und möchten Ihren Aufenthalt bis zum [Abreise] so angenehm wie möglich gestalten.\n\nDürfen wir Sie nach Ihrer voraussichtlichen Ankunftszeit fragen und ob wir einen Transfer vom Flughafen oder Bahnhof organisieren dürfen? Gerne berücksichtigen wir auch Wünsche, Allergien oder einen besonderen Anlass.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "en-abschluss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Abschluss", "text": "Should you need anything before your arrival, please do not hesitate to contact me directly.", "titel": "Gerne zur Verfügung"}, "en-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Anrede", "text": "Dear [Name],", "titel": "Dear [Name]"}, "en-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Grussformel", "text": "Warm regards,\n\n[Dein Name]\nGuest Relations", "titel": "Warm regards"}, "en-kind": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Grussformel", "text": "Kind regards,\n[Dein Name]", "titel": "Kind regards"}, "en-team": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Anrede", "text": "Dear Team,", "titel": "Dear Team (intern)"}, "en-thanks": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Abschluss", "text": "Thank you for your support in making the guest stay an exceptional one!", "titel": "Thank you for your support (intern)"}, "en-vip-intern": {"_t": 1797170100000, "betreff": "VIP arrival [Anreise]: [Name]", "sprache": "Englisch", "teil": "Einleitung", "text": "It is my pleasure to inform you about our [VIP-Stufe] guest [Name] staying with us from the [Anreise] for [Nächte] Nights.\n\n[Name]\n[Nächte] Nights ETA [ETA] on the [Anreise]\n\n(Bild hier in Outlook einfügen)", "titel": "VIP Internal: Einleitung + Gast"}, "en-vip-pre": {"_t": 1797169900000, "betreff": "Your upcoming stay with us on [Anreise]", "sprache": "Englisch", "teil": "Inhalt", "text": "We are delighted to welcome you on [Anreise] and look forward to making your stay until [Abreise] truly memorable.\n\nTo prepare everything to your liking, may we ask for your estimated arrival time and whether you would like us to arrange a transfer from the airport or train station? Please also let us know of any preferences, dietary requirements or special occasions we should be aware of.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "eng1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@ENG", "text": "TOP VIP check", "titel": "TOP VIP check"}, "fo1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "Call MOD to welcome the guests", "titel": "Call MOD to welcome the guests"}, "fo2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "TOP VIP check in", "titel": "TOP VIP check in"}, "fo3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "guest is traveling with 2 Kids (aged 9 & 10) please provide them with the kids Passport by arrival", "titel": "Kids Passport by arrival"}, "hou1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "TOP VIP check", "titel": "TOP VIP check"}, "hou2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "open connecting doors", "titel": "Open connecting doors"}, "hou3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "nice flowers in the Suite", "titel": "Nice flowers in the Suite"}, "hou4": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "Please setup in the TWIN room 2x Kids setup", "titel": "Kids setup in TWIN room"}, "rs1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "In suite : 3FRUITS + AM03 middle etagere + CH004 + tea selection", "titel": "In suite: Fruits, Etagere, Tea"}, "rs2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "in TWIN room : 2x KIDSA + 2FRUITS", "titel": "In TWIN room: Kids amenity"}}};
+// Speicher: verschlüsselt (AES-GCM, Schlüssel aus Kims Passwort) in localStorage dieses Browsers. Keine Daten auf GitHub.
+const LSP='kimi:',VK=LSP+'vault',SEED={"mails": {"de-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Anrede", "text": "Guten Tag [Name]", "titel": "Guten Tag [Name]"}, "de-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Deutsch", "teil": "Grussformel", "text": "Freundliche Grüsse\n\n[Dein Name]\nGuest Relations", "titel": "Freundliche Grüsse"}, "de-vip-pre": {"_t": 1797169900000, "betreff": "Ihr Aufenthalt bei uns ab [Anreise]", "sprache": "Deutsch", "teil": "Inhalt", "text": "Wir freuen uns sehr, Sie am [Anreise] bei uns begrüssen zu dürfen, und möchten Ihren Aufenthalt bis zum [Abreise] so angenehm wie möglich gestalten.\n\nDürfen wir Sie nach Ihrer voraussichtlichen Ankunftszeit fragen und ob wir einen Transfer vom Flughafen oder Bahnhof organisieren dürfen? Gerne berücksichtigen wir auch Wünsche, Allergien oder einen besonderen Anlass.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "en-abschluss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Abschluss", "text": "Should you need anything before your arrival, please do not hesitate to contact me directly.", "titel": "Gerne zur Verfügung"}, "en-anrede": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Anrede", "text": "Dear [Name],", "titel": "Dear [Name]"}, "en-gruss": {"_t": 1797169900000, "betreff": "", "sprache": "Englisch", "teil": "Grussformel", "text": "Warm regards,\n\n[Dein Name]\nGuest Relations", "titel": "Warm regards"}, "en-kind": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Grussformel", "text": "Kind regards,\n[Dein Name]", "titel": "Kind regards"}, "en-team": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Anrede", "text": "Dear Team,", "titel": "Dear Team (intern)"}, "en-thanks": {"_t": 1797170100000, "sprache": "Englisch", "teil": "Abschluss", "text": "Thank you for your support in making the guest stay an exceptional one!", "titel": "Thank you for your support (intern)"}, "en-vip-intern": {"_t": 1797170100000, "betreff": "VIP arrival [Anreise]: [Name]", "sprache": "Englisch", "teil": "Einleitung", "text": "It is my pleasure to inform you about our [VIP-Stufe] guest [Name] staying with us from the [Anreise] for [Nächte] Nights.\n\n[Name]\n[Nächte] Nights ETA [ETA] on the [Anreise]\n\n(Bild hier in Outlook einfügen)", "titel": "VIP Internal: Einleitung + Gast"}, "en-vip-pre": {"_t": 1797169900000, "betreff": "Your upcoming stay with us on [Anreise]", "sprache": "Englisch", "teil": "Inhalt", "text": "We are delighted to welcome you on [Anreise] and look forward to making your stay until [Abreise] truly memorable.\n\nTo prepare everything to your liking, may we ask for your estimated arrival time and whether you would like us to arrange a transfer from the airport or train station? Please also let us know of any preferences, dietary requirements or special occasions we should be aware of.", "titel": "VIP Pre-Arrival (Beispieltext)"}, "eng1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@ENG", "text": "TOP VIP check", "titel": "TOP VIP check"}, "fo1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "Call MOD to welcome the guests", "titel": "Call MOD to welcome the guests"}, "fo2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "TOP VIP check in", "titel": "TOP VIP check in"}, "fo3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@FO", "text": "guest is traveling with 2 Kids (aged 9 & 10) please provide them with the kids Passport by arrival", "titel": "Kids Passport by arrival"}, "hou1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "TOP VIP check", "titel": "TOP VIP check"}, "hou2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "open connecting doors", "titel": "Open connecting doors"}, "hou3": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "nice flowers in the Suite", "titel": "Nice flowers in the Suite"}, "hou4": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@HOU", "text": "Please setup in the TWIN room 2x Kids setup", "titel": "Kids setup in TWIN room"}, "rs1": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "In suite : 3FRUITS + AM03 middle etagere + CH004 + tea selection", "titel": "In suite: Fruits, Etagere, Tea"}, "rs2": {"_t": 1797170100000, "sprache": "Englisch", "teil": "@RS", "text": "in TWIN room : 2x KIDSA + 2FRUITS", "titel": "In TWIN room: Kids amenity"}}};
+let MEM=null,KEY=null,SALT=null,saveQ=Promise.resolve();
+const te=new TextEncoder(),tdc=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dKey(pw,salt){const b=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,te.encode(JSON.stringify(MEM))));return{v:1,salt:b64(SALT),iv:b64(iv),ct:b64(ct)}}
+async function unseal(v,k){return JSON.parse(tdc.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(v.iv)},k,ub64(v.ct))))}
+function persist(){saveQ=saveQ.catch(()=>{}).then(async()=>{localStorage.setItem(VK,JSON.stringify(await seal()))});return saveQ}
+function lsGet(k){try{return localStorage.getItem(LSP+k)}catch{return null}}
+function getVault(){try{return JSON.parse(localStorage.getItem(VK)||'null')}catch{return null}}
 function lsDb(){
-  const subs={},rd=c=>{try{return JSON.parse(localStorage.getItem(LSP+c)||'{}')}catch{return {}}};
-  const snap=c=>{const o=rd(c);return{docs:Object.entries(o).map(([id,d])=>({id,data:()=>({...d})})),metadata:{fromCache:false}}};
+  const subs={},rd=c=>JSON.parse(JSON.stringify(MEM[c]||{}));
+  const snap=c=>{const o=MEM[c]||{};return{docs:Object.entries(o).map(([id,d])=>({id,data:()=>({...d})})),metadata:{fromCache:false}}};
   const fire=c=>(subs[c]||[]).forEach(f=>f(snap(c)));
-  const wr=(c,o)=>{localStorage.setItem(LSP+c,JSON.stringify(o));localStorage.setItem(LSP+'_changed',String(Date.now()));fire(c)};
+  const wr=async(c,o)=>{MEM[c]=o;fire(c);await persist();localStorage.setItem(LSP+'_changed',String(Date.now()))};
   const clean=d=>{const o={...d};delete o._id;return o};
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  addEventListener('storage',e=>{if(e.key&&e.key.startsWith(LSP))fire(e.key.slice(LSP.length))});
+  addEventListener('storage',async e=>{if(e.key===VK&&KEY){try{MEM=await unseal(getVault(),KEY);Object.keys(subs).forEach(fire)}catch{location.reload()}}});
   return{fireAll:()=>Object.keys(subs).forEach(fire),read:rd,
     collection:c=>({
       onSnapshot(f){(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snap(c)));return()=>{}},
-      async add(d){const o=rd(c),id=nid();o[id]=clean(d);wr(c,o);return{id}},
-      doc:id=>({async set(d){const o=rd(c);o[id]=clean(d);wr(c,o)},
-        async update(p){const o=rd(c);if(!o[id])throw new Error('nicht gefunden');Object.assign(o[id],p);wr(c,o)},
-        async delete(){const o=rd(c);delete o[id];wr(c,o)}})})};
+      async add(d){const o=rd(c),id=nid();o[id]=clean(d);await wr(c,o);return{id}},
+      doc:id=>({async set(d){const o=rd(c);o[id]=clean(d);await wr(c,o)},
+        async update(p){const o=rd(c);if(!o[id])throw new Error('nicht gefunden');Object.assign(o[id],p);await wr(c,o)},
+        async delete(){const o=rd(c);delete o[id];await wr(c,o)}})})};
 }
-function lsGet(k){try{return localStorage.getItem(LSP+k)}catch{return null}}
 function bkDue(){const ch=+lsGet('_changed')||0,bk=+lsGet('_backup')||0;return ch>bk&&Date.now()-Math.max(bk,+lsGet('_first')||0)>7*864e5}
 function fmtTs(t){return t?new Date(+t).toLocaleString('de-CH',{dateStyle:'medium',timeStyle:'short'}):'noch nie'}
 function renderBackup(){
   const n=COLS.reduce((a,k)=>a+D[k].length,0);
-  return `<div class="head"><div><h2>Sicherung</h2><p class="lead">Einträge sichern und auf einem anderen Computer wieder einspielen.</p></div></div>
-  <section class="box"><h3>Wo sind die Daten?</h3><p>Alle Einträge (${n}) sind nur hier in diesem Browser auf diesem Computer gespeichert. Sie gehen nicht ins Internet und liegen nicht auf GitHub. Darum: regelmässig eine Sicherungsdatei herunterladen und gut ablegen (z. B. im persönlichen Laufwerk). Wer den Browser-Verlauf mit „Website-Daten“ löscht, löscht auch die Einträge.</p>
+  return `<div class="head"><div><h2>Sicherung &amp; Passwort</h2><p class="lead">Einträge sichern, auf einem anderen Computer einspielen, Passwort ändern.</p></div></div>
+  <section class="box"><h3>Wo sind die Daten?</h3><p>Alle Einträge (${n}) sind nur hier in diesem Browser auf diesem Computer gespeichert, verschlüsselt mit deinem Passwort. Sie gehen nicht ins Internet und liegen nicht auf GitHub. Darum regelmässig eine Sicherungsdatei herunterladen und gut ablegen. Auch die Sicherungsdatei ist mit deinem Passwort verschlüsselt.</p>
   <p class="hint">Letzte Sicherung: ${fmtTs(lsGet('_backup'))} · Letzte Änderung: ${fmtTs(lsGet('_changed'))}</p>
   <p><button class="btn pri" id="bkDl">Sicherung herunterladen</button></p></section>
-  <section class="box"><h3>Sicherung einspielen</h3><p>Zum Beispiel auf einem neuen Computer oder nach dem Löschen. Achtung: ersetzt alle Einträge in diesem Browser durch die aus der Datei.</p>
-  <p><input type="file" id="bkUp" accept=".json,application/json"></p></section>`}
+  <section class="box"><h3>Sicherung einspielen</h3><p>Ersetzt alle Einträge in diesem Browser durch die aus der Datei. Danach fragt das Tool nach dem Passwort, das beim Herunterladen der Sicherung galt.</p>
+  <p><input type="file" id="bkUp" accept=".json,application/json"></p></section>
+  <section class="box"><h3>Passwort ändern</h3><div class="row2"><label for="pwN1">Neues Passwort<input id="pwN1" type="password" autocomplete="new-password"></label><label for="pwN2">Noch einmal<input id="pwN2" type="password" autocomplete="new-password"></label></div>
+  <p><button class="btn" id="pwChg">Passwort ändern</button></p></section>`}
 function bindBackup(){
-  $('#bkDl').onclick=()=>{const o={app:'kimi-tool',v:1,at:new Date().toISOString(),data:{}};for(const k of COLS)o.data[k]=db.read(k);
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='kimi-tool-sicherung-'+todayStr()+'.json';document.body.append(a);a.click();a.remove();
+  $('#bkDl').onclick=async()=>{await saveQ;const o={app:'kimi-tool',v:2,at:new Date().toISOString(),vault:getVault()};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='kimi-tool-sicherung-'+todayStr()+'.json';document.body.append(a);a.click();a.remove();
     try{localStorage.setItem(LSP+'_backup',String(Date.now()))}catch{}toast('Sicherung heruntergeladen');render(true)};
   $('#bkUp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-    try{const o=JSON.parse(await f.text());if(!o||o.app!=='kimi-tool'||!o.data)throw 0;
+    try{const o=JSON.parse(await f.text());if(!o||o.app!=='kimi-tool')throw 0;
       if(!confirm('Alle Einträge in diesem Browser durch die Sicherung vom '+String(o.at||'').slice(0,10)+' ersetzen?'))return;
-      for(const k of COLS)localStorage.setItem(LSP+k,JSON.stringify(o.data[k]||{}));localStorage.setItem(LSP+'_backup',String(Date.now()));
-      db.fireAll();toast('Sicherung eingespielt');render(true)}catch{toast('Datei ist keine Kimi-Tool-Sicherung')}}}
-try{
-  if(localStorage.getItem(LSP+'_init')===null){for(const[k,v]of Object.entries(SEED))if(localStorage.getItem(LSP+k)===null)localStorage.setItem(LSP+k,JSON.stringify(v));localStorage.setItem(LSP+'_init','1');localStorage.setItem(LSP+'_first',String(Date.now()))}
-  db=lsDb();canW=true;uid='kim';
+      if(o.v===2&&o.vault){await saveQ;localStorage.setItem(VK,JSON.stringify(o.vault));localStorage.setItem(LSP+'_backup',String(Date.now()));location.reload();return}
+      if(o.data){for(const k of COLS)MEM[k]=o.data[k]||{};await persist();db.fireAll();toast('Sicherung eingespielt');render(true);return}
+      throw 0}catch{toast('Datei ist keine Kimi-Tool-Sicherung')}};
+  $('#pwChg').onclick=async()=>{const a=$('#pwN1').value,b=$('#pwN2').value;if(a.length<6){toast('Mindestens 6 Zeichen');return}if(a!==b){toast('Die beiden Passwörter sind nicht gleich');return}
+    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await dKey(a,SALT);await persist();toast('Passwort geändert');render(true)}}
+function startApp(){
+  db=lsDb();canW=true;uid='kim';$('#lock').remove();document.querySelector('.app').hidden=false;
   for(const k of COLS){db.collection(k).onSnapshot(snap=>{D[k]=snap.docs.map(d=>({...d.data(),_id:d.id}));loaded.add(k);render()})}
-}catch(e){failed=true}
-render();
+  let t;const idle=()=>{clearTimeout(t);t=setTimeout(()=>location.reload(),30*60e3)};['click','keydown','mousemove','touchstart'].forEach(ev=>addEventListener(ev,idle,{passive:true}));idle();
+  render();
+}
+function lockScreen(){
+  const v=getVault(),first=!v,app=document.querySelector('.app');app.hidden=true;
+  const L=document.createElement('div');L.id='lock';L.className='lock';
+  L.innerHTML=`<form class="lockbox"><svg width="46" height="46" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" fill="none" stroke="#c9a66b"/><rect x="4" y="4" width="30" height="30" fill="none" stroke="#c9a66b" stroke-width=".5"/><text x="19" y="26" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="20" fill="#c9a66b">K</text></svg>
+  <h2>Kimi Tool</h2>${first?`<p class="lead">Willkommen, Kim. Lege ein Passwort fest. Damit werden deine Einträge auf diesem Computer verschlüsselt. Ohne Passwort kommt niemand an die Daten, auch nicht wer den Link kennt.</p>
+  <label for="lp1">Neues Passwort<input id="lp1" type="password" autocomplete="new-password" required minlength="6"></label><label for="lp2">Noch einmal<input id="lp2" type="password" autocomplete="new-password" required></label>
+  <p class="hint">Gut merken: Wer das Passwort vergisst, kommt nicht mehr an die Einträge.</p>`:`<p class="lead">Bitte Passwort eingeben.</p><label for="lp1">Passwort<input id="lp1" type="password" autocomplete="current-password" required autofocus></label>`}
+  <p class="err" id="lpE" role="alert"></p><button class="btn pri" id="lpB">${first?'Passwort festlegen':'Öffnen'}</button>
+  ${first?'':'<p class="hint"><button type="button" class="linkbtn" id="lpR">Passwort vergessen? Alles löschen und neu anfangen</button></p>'}</form>`;
+  document.body.prepend(L);setTimeout(()=>$('#lp1').focus());
+  const E=$('#lpE'),B=$('#lpB');
+  L.querySelector('form').onsubmit=async e=>{e.preventDefault();E.textContent='';const p1=$('#lp1').value;B.disabled=true;B.textContent='Einen Moment …';
+    try{if(first){if(p1.length<6)throw 'Mindestens 6 Zeichen.';if(p1!==$('#lp2').value)throw 'Die beiden Passwörter sind nicht gleich.';
+        SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await dKey(p1,SALT);MEM={};
+        for(const k of COLS){const old=localStorage.getItem(LSP+k);MEM[k]=old?JSON.parse(old):(SEED[k]||{})}
+        await persist();for(const k of COLS)localStorage.removeItem(LSP+k);localStorage.removeItem(LSP+'_init');if(!lsGet('_first'))localStorage.setItem(LSP+'_first',String(Date.now()))}
+      else{SALT=ub64(v.salt);const k=await dKey(p1,SALT);try{MEM=await unseal(v,k)}catch{throw 'Passwort stimmt nicht.'}KEY=k}
+      startApp()}catch(err){E.textContent=typeof err==='string'?err:'Das hat nicht geklappt. Läuft der Browser im privaten Modus?';B.disabled=false;B.textContent=first?'Passwort festlegen':'Öffnen'}};
+  const R=$('#lpR');if(R)R.onclick=()=>{if(confirm('Wirklich alle Einträge in diesem Browser löschen? Das kann man nicht rückgängig machen (ausser mit einer Sicherungsdatei).')){localStorage.removeItem(VK);location.reload()}};
+}
+if(!window.crypto||!crypto.subtle){document.querySelector('#main').innerHTML='<p class="status">Dieser Browser unterstützt keine Verschlüsselung. Bitte Chrome, Edge oder Safari verwenden.</p>'}
+else lockScreen();
 }
 </script>
 </body>
